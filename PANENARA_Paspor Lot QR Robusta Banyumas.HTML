@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PANENARA — Paspor Lot QR &amp; Rapor Lot (Robusta Banyumas)</title>
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS — CACAU MULTI-TONE GRADIENT & FROSTED GLASSMORPHISM
+       Palet Cacau: #241710, #4B2D20, #80563D, #B88C65, #E8D5BD
+       Tanpa font eksternal, CDN, atau dependensi jaringan.
+       ===================================================================== */
+    :root {
+      --cacau-1: #241710;
+      --cacau-2: #4B2D20;
+      --cacau-3: #80563D;
+      --cacau-4: #B88C65;
+      --cacau-5: #E8D5BD;
+
+      /* Frosted Glassmorphism Surfaces */
+      --glass-bg: rgba(36, 23, 16, 0.56);
+      --glass-soft: rgba(36, 23, 16, 0.44);
+      --glass-strong: rgba(36, 23, 16, 0.72);
+      --glass-border: rgba(232, 213, 189, 0.24);
+      --glass-border-active: rgba(232, 213, 189, 0.54);
+      --glass-shadow: 0 20px 48px rgba(18, 10, 6, 0.42), inset 0 1px 0 rgba(232, 213, 189, 0.22);
+
+      /* High-Contrast Typography */
+      --text-primary: #F7F1E8;
+      --text-body: #E8D5BD;
+      --text-muted: #D8C4AA;
+      --text-dark: #241710;
+
+      /* Status Colors (Badges & Indicators) */
+      --ok-text: #62E3A6;
+      --ok-bg: rgba(98, 227, 166, 0.16);
+      --ok-border: rgba(98, 227, 166, 0.42);
+
+      --warn-text: #F7BE60;
+      --warn-bg: rgba(247, 190, 96, 0.18);
+      --warn-border: rgba(247, 190, 96, 0.44);
+
+      --err-text: #F58A7B;
+      --err-bg: rgba(245, 138, 123, 0.18);
+      --err-border: rgba(245, 138, 123, 0.42);
+
+      /* Caramel-Cream Accent */
+      --accent-grad: linear-gradient(135deg, #E8D5BD 0%, #B88C65 100%);
+      --accent-shadow: 0 8px 24px rgba(184, 140, 101, 0.34), inset 0 1px 0 rgba(255, 248, 238, 0.5);
+
+      /* System Font Stack */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+
+      --r-xl: 24px;
+      --r-lg: 20px;
+      --r-md: 14px;
+      --r-pill: 999px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --sidebar-w: 248px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--cacau-1);
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-body);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      background: linear-gradient(135deg, #241710 0%, #4B2D20 36%, #80563D 72%, #4B2D20 100%);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--cacau-5);
+      outline-offset: 2px;
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .serif { font-family: var(--font-serif); }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* =====================================================================
+       2. MULTI-TONE CACAU GRADIENT BACKDROP (PAUSED BY DEFAULT)
+       ===================================================================== */
+    .cacau-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 62% at 10% 8%, #241710 0%, rgba(36, 23, 16, 0.76) 48%, transparent 80%),
+        radial-gradient(ellipse 60% 58% at 14% 92%, #4B2D20 0%, rgba(75, 45, 32, 0.68) 50%, transparent 80%),
+        radial-gradient(ellipse 72% 66% at 88% 88%, #80563D 0%, rgba(128, 86, 61, 0.58) 55%, transparent 82%),
+        linear-gradient(132deg, #241710 0%, #3A2218 22%, #4B2D20 44%, #80563D 76%, #6B442E 100%);
+    }
+
+    .glow-layer {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: transform, opacity;
+      /* Dijeda secara bawaan (paused) agar ringan di perangkat mobile kelas bawah */
+      animation-play-state: paused;
+    }
+
+    .glow-caramel-top {
+      width: 66vw;
+      height: 66vw;
+      max-width: 760px;
+      max-height: 760px;
+      min-width: 320px;
+      min-height: 320px;
+      top: -12%;
+      right: -12%;
+      background: radial-gradient(circle, rgba(184, 140, 101, 0.82) 0%, rgba(128, 86, 61, 0.45) 46%, transparent 74%);
+      filter: blur(72px);
+      opacity: 0.74;
+      animation: driftCaramelTop 20s ease-in-out infinite alternate paused;
+    }
+
+    .glow-caramel-low {
+      width: 60vw;
+      height: 60vw;
+      max-width: 700px;
+      max-height: 700px;
+      min-width: 280px;
+      min-height: 280px;
+      bottom: -8%;
+      right: -6%;
+      background: radial-gradient(circle, rgba(184, 140, 101, 0.76) 0%, rgba(128, 86, 61, 0.42) 48%, transparent 76%);
+      filter: blur(76px);
+      opacity: 0.65;
+      animation: driftCaramelLow 24s ease-in-out infinite alternate paused;
+    }
+
+    .glow-cream-mid {
+      width: 46vw;
+      height: 46vw;
+      max-width: 560px;
+      max-height: 560px;
+      min-width: 240px;
+      min-height: 240px;
+      top: 26%;
+      right: -14%;
+      background: radial-gradient(circle, rgba(232, 213, 189, 0.84) 0%, rgba(184, 140, 101, 0.45) 42%, transparent 74%);
+      filter: blur(74px);
+      opacity: 0.62;
+      animation: driftCreamMid 18s ease-in-out infinite alternate paused;
+    }
+
+    .glow-espresso-anchor {
+      width: 56vw;
+      height: 56vw;
+      max-width: 640px;
+      max-height: 640px;
+      min-width: 260px;
+      min-height: 260px;
+      top: -10%;
+      left: -12%;
+      background: radial-gradient(circle, #241710 0%, rgba(36, 23, 16, 0.74) 55%, transparent 80%);
+      filter: blur(64px);
+      opacity: 0.86;
+      animation: driftEspresso 22s ease-in-out infinite alternate paused;
+    }
+
+    body.motion-active .glow-layer {
+      animation-play-state: running;
+    }
+
+    @keyframes driftCaramelTop {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-5vw, 6vh, 0) scale(1.06); }
+      100% { transform: translate3d(-9vw, 2vh, 0) scale(0.96); }
+    }
+
+    @keyframes driftCaramelLow {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-8vw, -6vh, 0) scale(1.08); }
+      100% { transform: translate3d(-3vw, -12vh, 0) scale(0.96); }
+    }
+
+    @keyframes driftCreamMid {
+      0% { transform: translate3d(0, 0, 0) scale(0.96); opacity: 0.6; }
+      50% { transform: translate3d(-6vw, -5vh, 0) scale(1.09); opacity: 0.74; }
+      100% { transform: translate3d(-2vw, 8vh, 0) scale(1); opacity: 0.56; }
+    }
+
+    @keyframes driftEspresso {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(4vw, 5vh, 0) scale(1.05); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glow-layer { animation: none !important; animation-play-state: paused !important; }
+    }
+
+    /* =====================================================================
+       3. FROSTED GLASSMORPHISM SURFACES
+       ===================================================================== */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(125%);
+      -webkit-backdrop-filter: blur(18px) saturate(125%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: var(--r-lg);
+    }
+
+    .glass-soft {
+      background: var(--glass-soft);
+      border: 1px solid rgba(232, 213, 189, 0.18);
+      border-radius: var(--r-md);
+      padding: 14px;
+    }
+
+    .glass-active {
+      border-color: var(--glass-border-active);
+      box-shadow: 0 22px 54px rgba(18, 10, 6, 0.45), inset 0 1px 0 rgba(232, 213, 189, 0.3);
+    }
+
+    /* =====================================================================
+       4. APP SHELL — DESKTOP SIDEBAR + MOBILE FLOATING NAV
+       ===================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      width: 100%;
+      padding: 12px 14px calc(98px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 960px) {
+      .app-shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+        gap: 20px;
+        padding: 20px 24px;
+        max-width: 1360px;
+        margin: 0 auto;
+        align-items: start;
+      }
+    }
+
+    .sidebar { display: none; }
+
+    @media (min-width: 960px) {
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 20px;
+        height: calc(100vh - 40px);
+        padding: 18px 14px;
+        border-radius: var(--r-xl);
+      }
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 6px 16px;
+      border-bottom: 1px solid rgba(232, 213, 189, 0.16);
+      margin-bottom: 14px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(232, 213, 189, 0.28), rgba(184, 140, 101, 0.16));
+      border: 1px solid rgba(232, 213, 189, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cacau-5);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .side-nav-btn {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.87rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s var(--ease);
+      text-align: left;
+    }
+
+    .side-nav-btn:hover {
+      color: var(--text-primary);
+      background: rgba(232, 213, 189, 0.08);
+    }
+
+    .side-nav-btn.active {
+      color: var(--text-primary);
+      background: rgba(232, 213, 189, 0.16);
+      border-color: rgba(232, 213, 189, 0.3);
+      font-weight: 600;
+    }
+
+    .side-nav-btn.active::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 20px;
+      border-radius: var(--r-pill);
+      background: var(--cacau-5);
+      box-shadow: 0 0 12px rgba(232, 213, 189, 0.8);
+    }
+
+    .side-lots-section {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(232, 213, 189, 0.14);
+    }
+
+    .micro-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .side-lot-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.79rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .side-lot-btn:hover { color: var(--text-primary); background: rgba(232, 213, 189, 0.08); }
+    .side-lot-btn.active {
+      color: var(--text-primary);
+      background: rgba(232, 213, 189, 0.15);
+      border-color: rgba(232, 213, 189, 0.28);
+      font-weight: 600;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid rgba(232, 213, 189, 0.14);
+    }
+
+    /* Main Stage & Sticky Top Header */
+    .main-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      position: sticky;
+      top: 10px;
+      z-index: 35;
+    }
+
+    @media (min-width: 960px) {
+      .header-bar { position: static; padding: 12px 18px; }
+      .mobile-only { display: none !important; }
+    }
+
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .sim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      background: rgba(36, 23, 16, 0.65);
+      border: 1px solid rgba(247, 190, 96, 0.42);
+      color: var(--warn-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 54vw;
+    }
+
+    .sim-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--warn-text);
+      flex-shrink: 0;
+    }
+
+    .profile-chip {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 4px 14px 4px 4px; border-radius: var(--r-pill);
+      background: rgba(36, 23, 16, 0.62); border: 1px solid rgba(232, 213, 189, 0.24);
+      min-width: 0;
+    }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      background: var(--accent-grad); color: var(--text-dark);
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 248, 238, 0.5);
+    }
+    .pc-text { display: flex; flex-direction: column; min-width: 0; }
+    .pc-name { font-size: 0.78rem; font-weight: 700; color: var(--text-primary); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+    .pc-role { font-size: 0.64rem; color: var(--text-muted); line-height: 1.2; white-space: nowrap; }
+    button.profile-chip { cursor: pointer; font: inherit; color: inherit; text-align: left; transition: border-color 0.18s ease, background 0.18s ease; }
+    button.profile-chip:hover { border-color: var(--glass-border-active); background: rgba(75, 45, 32, 0.7); }
+    .pc-caret { color: var(--text-muted); flex-shrink: 0; }
+    .avatar-lg { width: 56px; height: 56px; }
+    .kv { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 8px 0; border-bottom: 1px solid rgba(232, 213, 189, 0.12); font-size: 0.8rem; }
+    .kv:last-child { border-bottom: none; }
+    .kv > span:first-child { color: var(--text-muted); flex-shrink: 0; }
+    .kv > span:last-child { color: var(--text-primary); text-align: right; font-weight: 600; word-break: break-word; }
+    .perm-list { list-style: none; display: grid; gap: 7px; font-size: 0.8rem; color: var(--text-primary); }
+    .perm-list li { display: flex; gap: 8px; align-items: flex-start; }
+    .perm-list li::before { content: "\2713"; color: var(--ok-text); font-weight: 800; }
+    .perm-list li.no::before { content: "\2715"; color: var(--text-muted); }
+    .perm-list li.no { color: var(--text-muted); }
+
+    .sim-disclaimer-banner {
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(36, 23, 16, 0.72);
+      border: 1px solid rgba(247, 190, 96, 0.36);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      line-height: 1.45;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .sim-badge { font-size: 0.64rem; padding: 5px 9px; max-width: 44vw; }
+      .mobile-brand-label { display: none; }
+      .pc-text, .pc-caret { display: none; }
+      .profile-chip { padding: 4px; }
+      .btn-text-hide-sm { display: none; }
+    }
+
+    /* =====================================================================
+       5. BUTTONS, PILLS, BADGES & INPUTS
+       ===================================================================== */
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--r-pill);
+      border: none;
+      background: var(--accent-grad);
+      color: var(--text-dark);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--accent-shadow);
+      transition: transform 0.18s var(--ease), filter 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn-cta:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: var(--r-pill);
+      border: 1px solid rgba(232, 213, 189, 0.26);
+      background: rgba(36, 23, 16, 0.56);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn-glass:hover {
+      border-color: var(--glass-border-active);
+      background: rgba(75, 45, 32, 0.66);
+    }
+    .btn-glass.active {
+      background: rgba(232, 213, 189, 0.24);
+      border-color: var(--cacau-5);
+      color: var(--text-primary);
+    }
+    .btn-sm { min-height: 34px; padding: 0 12px; font-size: 0.74rem; }
+
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .dot-ok { background: var(--ok-text); box-shadow: 0 0 8px rgba(98, 227, 166, 0.65); }
+    .dot-warn { background: var(--warn-text); box-shadow: 0 0 8px rgba(247, 190, 96, 0.65); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--r-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .st-ok { color: var(--ok-text); background: var(--ok-bg); border: 1px solid var(--ok-border); }
+    .st-warn { color: var(--warn-text); background: var(--warn-bg); border: 1px solid var(--warn-border); }
+    .st-err { color: var(--err-text); background: var(--err-bg); border: 1px solid var(--err-border); }
+
+    .segmented {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: var(--r-pill);
+      background: rgba(36, 23, 16, 0.62);
+      border: 1px solid rgba(232, 213, 189, 0.22);
+      gap: 4px;
+    }
+
+    .seg-btn {
+      min-height: 36px;
+      padding: 0 18px;
+      border-radius: var(--r-pill);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .seg-btn.active {
+      background: var(--accent-grad);
+      color: var(--text-dark);
+      box-shadow: 0 4px 14px rgba(184, 140, 101, 0.34);
+    }
+
+    .lot-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .lot-strip::-webkit-scrollbar { display: none; }
+
+    .lot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      border: 1px solid rgba(232, 213, 189, 0.22);
+      background: rgba(36, 23, 16, 0.54);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .lot-pill:hover { border-color: rgba(232, 213, 189, 0.44); color: var(--text-primary); }
+    .lot-pill.active {
+      border-color: var(--cacau-5);
+      background: rgba(232, 213, 189, 0.22);
+      color: var(--text-primary);
+    }
+
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      border: 1px solid rgba(232, 213, 189, 0.26);
+      background: rgba(36, 23, 16, 0.62);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      outline: none;
+    }
+    .textarea-input { border-radius: var(--r-md); padding: 12px 14px; min-height: 82px; resize: vertical; }
+    .text-input::placeholder, .textarea-input::placeholder { color: var(--text-muted); opacity: 0.78; }
+
+    /* =====================================================================
+       6. PANELS, GRIDS & CARDS
+       ===================================================================== */
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tab-panel.active { display: flex; }
+
+    .panel-card { padding: 20px; }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title { font-size: 1.04rem; font-weight: 700; color: var(--text-primary); }
+    .card-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .method-note { font-size: 0.71rem; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
+
+    .hero-id {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 3.6vw, 2.2rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.15;
+      margin: 4px 0 6px;
+    }
+
+    .meta-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 16px; }
+    .meta-chip {
+      padding: 5px 11px;
+      border-radius: var(--r-pill);
+      background: rgba(36, 23, 16, 0.56);
+      border: 1px solid rgba(232, 213, 189, 0.2);
+      font-size: 0.74rem;
+      color: var(--text-primary);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 680px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 680px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 860px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); } }
+
+    /* Sample-to-Shipment Chain & Comparison Matrix */
+    .lock-chain { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 720px) { .lock-chain { flex-direction: row; align-items: stretch; gap: 0; } }
+
+    .lock-node {
+      flex: 1;
+      background: var(--glass-soft);
+      border: 1px solid rgba(232, 213, 189, 0.2);
+      border-radius: var(--r-md);
+      padding: 13px 14px;
+    }
+    .lock-val { font-size: 0.94rem; font-weight: 700; color: var(--text-primary); margin: 4px 0 2px; }
+    .lock-sub { font-size: 0.72rem; color: var(--text-muted); }
+
+    .lock-link {
+      width: 2px; height: 14px; margin: 0 auto;
+      background: linear-gradient(180deg, rgba(232, 213, 189, 0.2), rgba(232, 213, 189, 0.85), rgba(232, 213, 189, 0.2));
+    }
+    @media (min-width: 720px) {
+      .lock-link {
+        width: 26px; height: 2px; margin: auto 0;
+        background: linear-gradient(90deg, rgba(232, 213, 189, 0.2), rgba(232, 213, 189, 0.85), rgba(232, 213, 189, 0.2));
+      }
+    }
+
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 12px; }
+    .compare-table th {
+      text-align: left; padding: 8px 10px;
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-muted); border-bottom: 1px solid rgba(232, 213, 189, 0.2);
+    }
+    .compare-table td {
+      padding: 9px 10px; border-bottom: 1px solid rgba(232, 213, 189, 0.12);
+      color: var(--text-primary); vertical-align: middle;
+    }
+
+    .input-row { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 540px) { .input-row { flex-direction: row; } }
+
+    .result-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      font-size: 0.82rem;
+      line-height: 1.48;
+    }
+    .result-banner.show { display: block; }
+
+    /* Evidence Cards */
+    .ev-card {
+      background: var(--glass-soft);
+      border: 1px solid rgba(232, 213, 189, 0.2);
+      border-radius: var(--r-md);
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.18s var(--ease), border-color 0.18s ease;
+    }
+    .ev-card:hover { transform: translateY(-2px); border-color: var(--glass-border-active); }
+
+    .ev-stage {
+      height: 118px;
+      border-radius: 10px;
+      background: rgba(36, 23, 16, 0.65);
+      border: 1px solid rgba(232, 213, 189, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    /* A-E Process Flow */
+    .flow-steps { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px; }
+    @media (min-width: 680px) { .flow-steps { grid-template-columns: repeat(5, 1fr); } }
+
+    .flow-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(232, 213, 189, 0.18);
+      background: var(--glass-soft);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    @media (min-width: 680px) {
+      .flow-btn { flex-direction: column; text-align: center; gap: 6px; padding: 11px 8px; }
+    }
+    .flow-btn.active { border-color: var(--glass-border-active); background: rgba(232, 213, 189, 0.18); }
+
+    .step-letter {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.74rem; font-weight: 800; flex-shrink: 0;
+    }
+
+    /* Progress Bar */
+    .bar-track {
+      height: 12px; border-radius: var(--r-pill);
+      background: rgba(232, 213, 189, 0.2); position: relative; overflow: visible;
+    }
+    .bar-fill { height: 100%; border-radius: var(--r-pill); transition: width 0.35s var(--ease); }
+
+    /* Table */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.rapor-tbl { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
+    table.rapor-tbl th {
+      text-align: left; padding: 10px 9px;
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-muted); border-bottom: 1px solid rgba(232, 213, 189, 0.2); white-space: nowrap;
+    }
+    table.rapor-tbl td {
+      padding: 11px 9px; border-bottom: 1px solid rgba(232, 213, 189, 0.12);
+      color: var(--text-primary); vertical-align: middle; white-space: nowrap;
+    }
+    table.rapor-tbl tbody tr { cursor: pointer; transition: background 0.15s ease; }
+    table.rapor-tbl tbody tr:hover { background: rgba(232, 213, 189, 0.09); }
+    table.rapor-tbl tbody tr.active-row { background: rgba(232, 213, 189, 0.16); }
+
+    /* Printable Off-White Physical Sack Tag */
+    .printable-tag {
+      max-width: 600px;
+      margin: 0 auto 8px;
+      background: #F8F4EE;
+      color: #241710;
+      border: 2px solid #80563D;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 22px 48px rgba(18, 10, 6, 0.45);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (min-width: 560px) { .printable-tag { grid-template-columns: 1.35fr 1fr; padding: 22px; gap: 18px; } }
+
+    .tag-qr-wrap {
+      background: #FFFFFF;
+      border: 1px solid #D5C1A8;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .label-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+      padding-bottom: 12px;
+    }
+
+    /* =====================================================================
+       7. MOBILE FLOATING FROSTED BOTTOM NAV (< 960px)
+       ===================================================================== */
+    .mobile-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 45;
+      width: calc(100% - 24px);
+      max-width: 440px;
+      padding: 6px;
+      border-radius: 26px;
+      background: rgba(36, 23, 16, 0.78);
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid rgba(232, 213, 189, 0.28);
+      box-shadow: 0 18px 42px rgba(18, 10, 6, 0.58), inset 0 1px 0 rgba(232, 213, 189, 0.24);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    @media (min-width: 960px) { .mobile-nav { display: none; } }
+
+    .mnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      min-height: 48px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: all 0.18s var(--ease);
+    }
+    .mnav-btn.active {
+      background: var(--accent-grad);
+      color: var(--text-dark);
+      box-shadow: 0 6px 18px rgba(184, 140, 101, 0.4);
+    }
+    .mnav-label { font-size: 0.63rem; font-weight: 700; line-height: 1; }
+
+    /* =====================================================================
+       8. DRAWER, MODAL & TOAST
+       ===================================================================== */
+    .overlay {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(20, 12, 8, 0.72);
+      backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .overlay.open { display: flex; }
+    .drawer-overlay { justify-content: flex-end; padding: 0; }
+
+    .drawer {
+      width: 100%; max-width: 500px; height: 100%;
+      background: rgba(36, 23, 16, 0.96);
+      backdrop-filter: blur(24px);
+      border-left: 1px solid var(--glass-border-active);
+      padding: 22px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
+    }
+
+    .modal-card {
+      width: 100%; max-width: 440px;
+      background: rgba(42, 26, 18, 0.96);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border-active);
+      border-radius: 22px; padding: 20px;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 24px 64px rgba(12, 6, 4, 0.66);
+    }
+
+    .json-box {
+      background: rgba(20, 12, 8, 0.82);
+      border: 1px solid rgba(232, 213, 189, 0.2);
+      border-radius: 12px; padding: 14px;
+      font-family: var(--font-mono); font-size: 0.72rem; line-height: 1.5;
+      color: var(--text-primary); overflow-x: auto; white-space: pre;
+    }
+
+    .toast {
+      position: fixed; top: 18px; left: 50%;
+      transform: translateX(-50%) translateY(-16px); z-index: 95;
+      background: var(--accent-grad); color: var(--text-dark);
+      padding: 9px 18px; border-radius: var(--r-pill);
+      font-size: 0.8rem; font-weight: 700;
+      box-shadow: 0 12px 28px rgba(18, 10, 6, 0.5);
+      opacity: 0; pointer-events: none; transition: all 0.22s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* =====================================================================
+       9. PRINT STYLESHEET — CLEAN OFF-WHITE PHYSICAL SACK TAG ONLY
+       ===================================================================== */
+    @media print {
+      .cacau-backdrop, .sidebar, .header-bar, .sim-disclaimer-banner, .mobile-nav, .no-print, .overlay, .toast {
+        display: none !important;
+      }
+      html, body { background: #FFFFFF !important; color: #241710 !important; }
+      html, body, .app-shell { min-height: 0 !important; height: auto !important; }
+      .app-shell, .main-stage, .panel-card {
+        display: block !important; padding: 0 !important; margin: 0 !important;
+        background: none !important; border: none !important; box-shadow: none !important;
+      }
+      .tab-panel { display: none !important; }
+      .tab-panel.active { display: block !important; }
+      .printable-tag {
+        border: 2px dashed #241710 !important;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        margin: 24px auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="motion-paused">
+
+  <!-- ============ MULTI-TONE CACAU GRADIENT BACKDROP (PAUSED BY DEFAULT) ============ -->
+  <div class="cacau-backdrop" aria-hidden="true">
+    <div class="glow-layer glow-espresso-anchor"></div>
+    <div class="glow-layer glow-caramel-top"></div>
+    <div class="glow-layer glow-cream-mid"></div>
+    <div class="glow-layer glow-caramel-low"></div>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- ============ DESKTOP FROSTED SIDEBAR ============ -->
+    <aside class="sidebar glass no-print" aria-label="Navigasi utama">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="12" rx="7" ry="9" transform="rotate(-24 12 12)"/>
+            <path d="M9.5 5.2c2.2 2.8 1.2 6.8 5 13.6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PANENARA</div>
+          <div class="brand-sub">Robusta Banyumas &middot; Contoh</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="desktopNav"></nav>
+
+      <div class="side-lots-section">
+        <div class="micro-label" style="padding:0 10px 8px;">Pilih Lot Contoh</div>
+        <div id="sidebarLots" style="display:flex; flex-direction:column; gap:4px;"></div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button type="button" class="btn-glass" id="btnOpenLogSide" style="width:100%;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+            <path d="M8 13h8"/><path d="M8 17h5"/>
+          </svg>
+          <span>Log Data</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ============ MAIN WORKSPACE ============ -->
+    <main class="main-stage">
+
+      <!-- Header -->
+      <header class="header-bar glass no-print">
+        <div class="header-left">
+          <div class="brand-mark mobile-only" style="width:32px; height:32px; border-radius:10px;" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="12" rx="7" ry="9" transform="rotate(-24 12 12)"/>
+              <path d="M9.5 5.2c2.2 2.8 1.2 6.8 5 13.6"/>
+            </svg>
+          </div>
+          <div class="mobile-only mobile-brand-label" style="font-family:var(--font-serif); font-weight:700; font-size:0.86rem; color:var(--text-primary); letter-spacing:0.06em;">PANENARA</div>
+          <span class="sim-badge" id="topSimBadge"><span class="sim-dot"></span>Data Contoh / Simulasi &middot; Paspor Lot</span>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="profile-chip" id="profileChip" aria-haspopup="dialog" aria-controls="profileDrawer" title="Ketuk untuk melihat profil, peran, dan info akses (contoh simulasi)">
+            <span class="avatar" id="pcAvatar" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>
+            <span class="pc-text"><span class="pc-name" id="pcName">Halo, Pembeli Contoh</span><span class="pc-role" id="pcRole">Roastery (contoh)</span></span>
+            <svg class="pc-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <button type="button" class="btn-glass btn-sm" id="btnToggleMotion" aria-label="Gerak atau jeda latar">
+            <span class="status-dot dot-warn" id="motionDot"></span>
+            <span class="btn-text-hide-sm" id="motionLabel">Jeda Latar</span>
+          </button>
+          <button type="button" class="btn-glass btn-sm" id="btnOpenLogTop" aria-label="Buka Log Data">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 2v6h6"/>
+            </svg>
+            <span class="btn-text-hide-sm">Log Data</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Prominent Simulation Disclaimer Banner -->
+      <div class="sim-disclaimer-banner no-print" role="note">
+        <span><strong>DATA CONTOH / SIMULASI &mdash; BUKAN HASIL UJI ATAU TRANSAKSI AKTUAL.</strong> Seluruh nama pemasok, angka mutu, dan periode di bawah adalah contoh ilustrasi alur kerja.</span>
+        <span class="mono" style="font-size:0.7rem; color:var(--cacau-5);">Periode Contoh</span>
+      </div>
+
+      <!-- ============ TAB 1: PASPOR LOT ============ -->
+      <section class="tab-panel active" id="tab-paspor">
+        <div class="lot-strip no-print" id="pasporLotStrip" aria-label="Pilih lot contoh"></div>
+
+        <article class="glass glass-active panel-card">
+          <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px;">
+            <div>
+              <div class="micro-label" style="color:var(--cacau-5);">Paspor Lot QR &middot; Periode Contoh</div>
+              <div class="hero-id tabular" id="heroId">PNR-SIM-A01</div>
+              <div style="font-size:0.9rem; color:var(--text-primary);" id="heroOrigin">Pemasok Contoh A &middot; Somagede</div>
+            </div>
+            <span class="status-pill st-ok" id="heroStatus">Sesuai Sampel &amp; Segel</span>
+          </div>
+
+          <div class="meta-row tabular">
+            <span class="meta-chip">Periode: <strong id="heroPeriod">Periode Contoh</strong></span>
+            <span class="meta-chip">Proses: <strong id="heroProcess">Natural</strong></span>
+            <span class="meta-chip">Berat Kiriman: <strong id="heroWeight">250 kg</strong></span>
+            <span class="meta-chip">ID Sampel: <strong class="mono" id="heroSample">SMP-SIM-A01</strong></span>
+            <span class="meta-chip">Segel: <strong class="mono" id="heroSeal">SGL-SIM-101</strong></span>
+            <span class="meta-chip">Diperiksa: <strong>Petugas Lapangan Contoh</strong></span>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div class="segmented no-print" role="group" aria-label="Mode Pembeli atau Pemasok">
+              <button type="button" class="seg-btn active" data-mode="buyer">Mode Pembeli</button>
+              <button type="button" class="seg-btn" data-mode="supplier">Mode Pemasok</button>
+            </div>
+            <button type="button" class="btn-glass btn-sm no-print" id="btnGoLabel">Buka Label QR &rarr;</button>
+          </div>
+        </article>
+
+        <div id="pasporModeContent" style="display:flex; flex-direction:column; gap:16px;"></div>
+      </section>
+
+      <!-- ============ TAB 2: RAPOR LOT ============ -->
+      <section class="tab-panel" id="tab-rapor">
+        <article class="glass panel-card">
+          <div class="card-head">
+            <div>
+              <div class="micro-label" style="color:var(--warn-text);">Contoh Perhitungan (Data Simulasi)</div>
+              <h2 class="card-title" style="margin-top:3px;">Rapor Lot &middot; 4 lot contoh &middot; 1.000 kg</h2>
+              <p class="card-sub">Dihitung otomatis dari perbandingan Sampel Disetujui vs Pra-Kirim pada data contoh.</p>
+            </div>
+          </div>
+          <div class="kpi-grid tabular" id="kpiGrid"></div>
+          <p class="method-note">
+            Catatan metodologi (contoh simulasi): Acuan kadar air <strong>&le;12,5%</strong> mengikuti kesepakatan pembeli (angka contoh simulasi). Cacat fisik (<strong>% berat</strong>) dihitung dari sampel uji <strong>300 g</strong>. Cakupan dokumentasi dihitung dari lot yang memiliki catatan kadar air dan foto pemeriksaan dibagi jumlah lot diperiksa.
+          </p>
+        </article>
+
+        <article class="glass panel-card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Grafik Kadar Air Pra-Kirim per Lot Contoh (%)</h3>
+              <p class="card-sub">Garis putus-putus pada acuan 12,5% (sesuai kesepakatan pembeli; angka contoh simulasi). Klik batang untuk detail.</p>
+            </div>
+          </div>
+          <div id="moistureChart" style="width:100%; overflow-x:auto;"></div>
+          <div class="result-banner" id="chartBanner"></div>
+        </article>
+
+        <article class="glass panel-card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Tabel Perbandingan Lot Contoh</h3>
+              <p class="card-sub">Klik baris mana saja untuk membuka Paspor Lot terkait.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="rapor-tbl tabular">
+              <thead>
+                <tr>
+                  <th>ID Lot</th>
+                  <th>Pemasok / Kec.</th>
+                  <th>Sampel &rarr; Kiriman (KA)</th>
+                  <th>Cacat / 300 g</th>
+                  <th>Berat</th>
+                  <th>RFQ&rarr;Daftar</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="raporTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="glass panel-card no-print">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Umpan Balik Pascapenerimaan (Contoh Lokal)</h3>
+              <p class="card-sub">Tersimpan di perangkat ini (`localStorage`) sebagai catatan contoh dan ikut tampil pada laci Log Data.</p>
+            </div>
+          </div>
+          <form id="fbForm" style="display:grid; gap:12px;">
+            <div class="grid-2">
+              <div>
+                <label for="fbLotSelect" style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:6px;">Pilih Lot Contoh</label>
+                <select class="select-input" id="fbLotSelect"></select>
+              </div>
+              <div>
+                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:6px;">Kesesuaian Penerimaan</label>
+                <div style="display:flex; gap:8px;" id="fbRatingGroup">
+                  <button type="button" class="btn-glass btn-sm active" data-rating="Sesuai">Sesuai</button>
+                  <button type="button" class="btn-glass btn-sm" data-rating="Ada Catatan">Ada Catatan</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label for="fbNoteInput" style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:6px;">Catatan Singkat</label>
+              <textarea class="textarea-input" id="fbNoteInput" placeholder="Contoh: Catatan uji demo — segel contoh sesuai ID lot."></textarea>
+            </div>
+            <div>
+              <button type="submit" class="btn-cta">Simpan Umpan Balik</button>
+            </div>
+          </form>
+          <div id="fbSavedList" style="margin-top:16px; display:grid; gap:8px;"></div>
+        </article>
+      </section>
+
+      <!-- ============ TAB 3: DAFTAR LOT ============ -->
+      <section class="tab-panel" id="tab-lot">
+        <article class="glass panel-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Daftar Lot Contoh</h2>
+              <p class="card-sub">Cari cepat berdasarkan ID Lot, pemasok contoh, kecamatan, proses, atau nomor segel.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;" id="filterPills">
+              <button type="button" class="btn-glass btn-sm active" data-filter="all">Semua</button>
+              <button type="button" class="btn-glass btn-sm" data-filter="sesuai">Sesuai</button>
+              <button type="button" class="btn-glass btn-sm" data-filter="ditahan">Ditahan</button>
+            </div>
+          </div>
+          <input type="text" class="text-input" id="lotSearchInput" placeholder="Cari ID Lot, Pemasok Contoh A-D, kecamatan, proses, atau segel&hellip;" aria-label="Cari daftar lot" style="margin-bottom:14px;" />
+          <div class="grid-2" id="lotGrid"></div>
+        </article>
+      </section>
+
+      <!-- ============ TAB 4: LABEL QR ============ -->
+      <section class="tab-panel" id="tab-label">
+        <div class="lot-strip no-print" id="labelLotStrip" aria-label="Pilih lot contoh untuk label QR"></div>
+
+        <article class="glass panel-card" style="padding-bottom:28px;">
+          <div class="card-head no-print">
+            <div>
+              <h2 class="card-title">Label Karung &amp; QR Lot (Contoh Simulasi)</h2>
+              <p class="card-sub">Tampilan contoh simulasi untuk pembeli &mdash; QR pada label ini adalah QR asli yang dapat dipindai dan menuju tautan yang dibuat tim.</p>
+            </div>
+          </div>
+
+          <div class="printable-tag">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                <span class="serif" style="font-size:0.98rem; font-weight:700; letter-spacing:0.1em; color:#4B2D20;">PANENARA</span>
+                <span style="font-size:0.6rem; font-weight:800; padding:3px 9px; border-radius:999px; background:#E8D5BD; color:#241710; letter-spacing:0.04em;">CONTOH SIMULASI</span>
+              </div>
+              <div class="mono tabular" id="tagId" style="font-size:1.38rem; font-weight:800; color:#241710; margin-bottom:10px;">PNR-SIM-A01</div>
+              <div class="tabular" style="display:grid; gap:5px; font-size:0.81rem; color:#241710;">
+                <div><strong>Pemasok:</strong> <span id="tagOrigin"></span></div>
+                <div><strong>Periode:</strong> <span id="tagPeriod">Periode Contoh</span></div>
+                <div><strong>Proses:</strong> <span id="tagProcess"></span></div>
+                <div><strong>Berat Kiriman:</strong> <span id="tagWeight"></span></div>
+                <div><strong>ID Sampel:</strong> <span class="mono" id="tagSample"></span></div>
+                <div><strong>No. Segel:</strong> <span class="mono" id="tagSeal"></span></div>
+              </div>
+            </div>
+            <div class="tag-qr-wrap">
+              <div id="tagQrSvg" style="display:flex; justify-content:center; margin-bottom:6px;"></div>
+              <div style="font-size:0.65rem; font-weight:700; color:#241710;">Pindai QR Lot &middot; Contoh Simulasi</div>
+              <div id="tagTargetUrl" class="mono" style="font-size:0.59rem; color:#4B2D20; margin-top:3px; line-height:1.35; word-break:break-all;"></div>
+            </div>
+          </div>
+
+          <div class="label-action-bar no-print">
+            <button type="button" class="btn-cta" id="btnDownloadQrPng">Unduh QR (PNG)</button>
+            <button type="button" class="btn-glass" id="btnPrintTag">Cetak Label / Simpan PDF</button>
+            <button type="button" class="btn-glass" id="btnCopyTag">Salin Ringkasan Lot</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ============ TAB 5: INFO LAYANAN ============ -->
+      <section class="tab-panel" id="tab-info">
+        <article class="glass panel-card">
+          <div class="micro-label" style="color:var(--warn-text);">Data Contoh / Simulasi &middot; Bukan Hasil Uji Aktual</div>
+          <h2 class="card-title serif" style="font-size:1.32rem; margin:4px 0 8px;">PANENARA &middot; Robusta Banyumas</h2>
+          <p style="font-size:0.88rem; color:var(--text-primary); line-height:1.6;">
+            Prototipe Paspor Lot QR &amp; Rapor Lot untuk pengadaan Robusta lot kecil (&plusmn;125&ndash;250 kg per ID Lot; 1 kelompok, 1 proses pengeringan, 1 periode pengolahan). Pengiriman dapat digabung selama identitas tiap lot tetap terpisah.
+          </p>
+          <p class="method-note">
+            Catatan acuan: ambang kadar air <strong>&le;12,5%</strong> pada simulasi ini mengikuti kesepakatan pembeli (angka contoh simulasi). Cacat fisik (% berat) diukur dari sampel uji <strong>300 g</strong>.
+          </p>
+          <p class="method-note">Profil di pojok atas (Pembeli Contoh, Pemasok Contoh A&ndash;D, Petugas Lapangan Contoh) adalah peran simulasi, bukan orang atau perusahaan sungguhan.</p>
+        </article>
+
+        <article class="glass panel-card">
+          <h3 class="card-title" style="margin-bottom:12px;">Alur Kerja (A&ndash;E)</h3>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:0.8rem;">
+            <span class="meta-chip"><strong>A.</strong> RFQ</span><span style="color:var(--cacau-5);">&rarr;</span>
+            <span class="meta-chip"><strong>B.</strong> Pencarian Pemasok</span><span style="color:var(--cacau-5);">&rarr;</span>
+            <span class="meta-chip"><strong>C.</strong> Persetujuan Sampel</span><span style="color:var(--cacau-5);">&rarr;</span>
+            <span class="meta-chip"><strong>D.</strong> Verifikasi Lot</span><span style="color:var(--cacau-5);">&rarr;</span>
+            <span class="meta-chip"><strong>E.</strong> Rapor Lot</span>
+          </div>
+        </article>
+
+        <article class="glass panel-card">
+          <h3 class="card-title" style="margin-bottom:10px;">3 Tahap Teknologi</h3>
+          <div class="grid-3">
+            <div class="glass-soft">
+              <div class="micro-label" style="color:var(--cacau-5);">Tahap 1</div>
+              <div style="font-weight:700; color:var(--text-primary); margin:4px 0;">Dokumentasi Lot Digital</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Pencatatan identitas lot, sampel acuan, segel, foto pemeriksaan, dan Paspor Lot QR.</div>
+            </div>
+            <div class="glass-soft">
+              <div class="micro-label" style="color:var(--cacau-5);">Tahap 2</div>
+              <div style="font-weight:700; color:var(--text-primary); margin:4px 0;">Pemetaan Riwayat Mutu</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Riwayat perbandingan sampel-kiriman, kadar air, cacat fisik, dan ketepatan waktu.</div>
+            </div>
+            <div class="glass-soft">
+              <div class="micro-label" style="color:var(--cacau-5);">Tahap 3</div>
+              <div style="font-weight:700; color:var(--text-primary); margin:4px 0;">Rekomendasi Historis</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Umpan balik pascapanen berbasis data historis yang terkumpul.</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass panel-card">
+          <h3 class="card-title" style="margin-bottom:8px;">Batas Layanan</h3>
+          <p style="font-size:0.86rem; color:var(--text-primary); line-height:1.6;">
+            Bukan pedagang, laboratorium, atau penjamin mutu; cita rasa hanya pendapat penguji; pembeli membayar kopi langsung ke pemasok.
+          </p>
+        </article>
+
+        <article class="glass panel-card">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <h3 class="card-title">Gerak Latar Gradasi Cacau</h3>
+              <p class="card-sub">Bawaan dijeda (paused) agar ringan di perangkat mobile; klik untuk mengaktifkan atau menjeda.</p>
+            </div>
+            <button type="button" class="btn-glass" id="btnToggleMotionInfo">Gerak Latar</button>
+          </div>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============ MOBILE FLOATING FROSTED BOTTOM NAV ============ -->
+  <nav class="mobile-nav no-print" id="mobileNav" aria-label="Navigasi bawah"></nav>
+
+  <!-- ============ SLIDE-OUT DRAWER: LOG DATA (SHEETS / JSON) ============ -->
+  <div class="overlay drawer-overlay" id="logDrawer" role="dialog" aria-modal="true" aria-labelledby="logDrawerTitle">
+    <div class="drawer">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div>
+          <h2 class="card-title" id="logDrawerTitle">Log Data Lot (Contoh Simulasi)</h2>
+          <p class="card-sub">Format baris Sheets &amp; JSON lot contoh beserta umpan balik lokal</p>
+        </div>
+        <button type="button" class="btn-glass btn-sm" id="btnCloseLog">Tutup</button>
+      </div>
+
+      <div class="glass-soft" style="font-size:0.73rem; color:var(--warn-text);">
+        DATA CONTOH / SIMULASI &mdash; BUKAN HASIL UJI ATAU TRANSAKSI AKTUAL.
+      </div>
+
+      <div class="segmented" style="align-self:flex-start;">
+        <button type="button" class="seg-btn active" data-logview="table" style="min-height:32px; padding:0 14px; font-size:0.75rem;">Tabel (Sheets)</button>
+        <button type="button" class="seg-btn" data-logview="json" style="min-height:32px; padding:0 14px; font-size:0.75rem;">JSON</button>
+      </div>
+
+      <div id="logTableWrap" class="glass-soft table-wrap"></div>
+      <pre id="logJsonWrap" class="json-box" style="display:none;"></pre>
+
+      <button type="button" class="btn-cta" id="btnCopyJson">Salin JSON</button>
+    </div>
+  </div>
+
+  <!-- ============ PANEL PROFIL PENGGUNA (CONTOH SIMULASI) ============ -->
+  <div class="overlay drawer-overlay" id="profileDrawer" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="drawer">
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+        <div>
+          <h2 class="card-title" id="profileTitle">Profil Pengguna (Contoh)</h2>
+          <p class="card-sub">Peran simulasi untuk menunjukkan siapa yang memakai Paspor Lot</p>
+        </div>
+        <button type="button" class="btn-glass btn-sm" id="btnCloseProfile">Tutup</button>
+      </div>
+      <div class="glass-soft" style="font-size:0.73rem; color:var(--warn-text);">
+        PROFIL CONTOH / SIMULASI &mdash; bukan orang, perusahaan, atau akun sungguhan.
+      </div>
+      <div id="profileBody" style="display:flex; flex-direction:column; gap:14px;"></div>
+    </div>
+  </div>
+
+  <!-- ============ LIGHTBOX MODAL: BUKTI PEMERIKSAAN ============ -->
+  <div class="overlay" id="evModal" role="dialog" aria-modal="true" aria-labelledby="evModalTitle">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div>
+          <h3 class="card-title" id="evModalTitle">Bukti Pemeriksaan (Contoh)</h3>
+          <p class="card-sub" id="evModalSub"></p>
+        </div>
+        <button type="button" class="btn-glass btn-sm" id="btnCloseEv">Tutup</button>
+      </div>
+      <div class="ev-stage" id="evModalStage" style="height:170px;"></div>
+      <p style="font-size:0.84rem; color:var(--text-primary); line-height:1.5;" id="evModalNote"></p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =================================================================
+         TOLERANSI & ACUAN CONTOH SIMULASI
+         - Acuan kadar air (<= 12,5%): mengikuti kesepakatan pembeli (angka contoh simulasi).
+         - Cacat fisik (% berat): dihitung dari sampel uji 300 g.
+         - Toleransi selisih sampel disetujui vs pra-kirim:
+           * Kadar air: selisih absolut <= 0,5% dan kadar air pra-kirim <= 12,5%
+           * Cacat fisik (sampel 300 g): selisih absolut <= 1,0% berat
+           * Berat lot: selisih absolut <= 5 kg
+         ================================================================= */
+      const REF_MOISTURE_MAX = 12.5;
+      const SAMPLE_GRAMS = 300;
+      const TOL_MOISTURE = 0.5;
+      const TOL_DEFECT = 1.0;
+      const TOL_WEIGHT = 5;
+
+      /* =================================================================
+         QR ASLI PER LOT (dibuat tim lewat me-qr.com; sudah bisa di-scan).
+         Untuk mengganti QR satu lot: ganti string data:image/png pada lot itu
+         dan isi "url" dengan tautan hasil decode QR tersebut.
+         ================================================================= */
+      const QR_ASSETS = {
+        "PNR-SIM-A01": { url: "https://q.me-qr.com/akgntdl6", img: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA+gAAAPoAQAAAABl2OlJAAAFPUlEQVR42u3dTVIiSxAA4EwxAnd4A+cmzDsZcDO4Cd5Adxih1lvYjEXZ3eDPxHvoV5sOOqC+oItNUlmZWeI/HBdBp9PpdDqdTqfT6XQ6nU6n0+n0n6tHKaWUx5E3zMrwWHbvWZTS/tedp0xr3el0Op1Op9PpdDqd/r0i6G1E3FSR8/r4vO+MoCc98fndEWJRxfADY3Ravzo6nU6n0+l0Op1Op59f/D4ppeyaAPuuZwd8HRHz5t5+ou76XMXvkyaOn9bTWnc6nU6n0+l0Op1Op9O/Tr/Nl/Gri93XEbHq7i2bPwO62P3Zk6fT6XQ6nU6n0+l0+s/WN5n5u3q9ysyIiOyuEVEy8+Jr9Zsujz6q7PVyPIPdutPpdDqdTqfT6XQ6/Rvq0xPOf89LKX273/sYvid2r8+B7zx5Op1Op9PpdDqdTqfTP64/5dtxHcN77/NSSmbmwAn0k6b15Ol0Op1Op9PpdDqdHj85g/3kcRkREZMSR7LX9zF7xOb38PtKu+9u3el0Op1Op9PpdDqd/u30h8y86q77ber7Zuv6V1XDLZqz4FUG+6SU8tRlstc74FcV48nT6XQ6nU6n0+l0Op0en+uBXp9E38ZhHbd1F8Mvq9h9IHs9qhPouxjtgW7d6XQ6nU6n0+l0Op1+rhH03QkfXny8CnoVQQ+WeKt6oG+rk+frga9RvczuY49jBer86uh0Op1Op9PpdDqdfl7x+1jk3I51zw5489E2erYDTqfT6XQ6nU6n0+l0+hfF73UcPx3pozbvieGbiZ57+qftmq198TudTqfT6XQ6nU6n0795BvuJOeRDEXScvgM+GziJHk3+/OJt9vpzd3207nQ6nU6n0+l0Op1O/w76YRezh6s6eo6477qi3WxfO5ltunvzdW8Xs31MniXiKSMmVQg93R0S1p1Op9PpdDqdTqfT6fR4/wn0aZPB3rfzPe/uLwf230fqsLcJ8jLY6XQ6nU6n0+l0Op1+pnrdIvy+6jxej01m/u6ZKTNzBHpqOpFfH+rTniT3iJcs9m3TQy2aLPaROuyjqfnWnU6n0+l0Op1Op9PpcdY13IZqsK+rXfDl+A54Gz1P+uq5W3c6nU6n0+l0Op1Op9M/Fr+Xqkh6W0XuponjF8N12PeF6SbVtU2OF7/T6XQ6nU6n0+l0Oj3Oq4ZbRFNc7cSxWh2+zr7M9WiS5F+us7uj33125CT6sorhTxhvkuT96uh0Op1Op9PpdDqdHmffQ63eCW8z2I9MOFTDbacLOZ1Op9PpdDqdTqfT6R/XJyOn0O8i4raqJLfvgV7XYl+8fvQ5My/i5QR6nckeVZG6a0+eTqfT6XQ6nU6n0+lxlhnsT5fD75jd9d/f5NHJny4Pu5D/he/+zgz2ogY7nU6n0+l0Op1Op9PP+wR6X6B9f72v3RZxmy/XTUbMu15lq+XryfOy71wWsc9Mn5S3J9GnO0+eTqfT6XQ6nU6n0+n0T/dA34/r6n5fBvsqM0spJTNz0V27cRER9evL6gS6DHY6nU6n0+l0Op1Op8d513CbNCXKZ1Wxte3nnb7pP1HDbaAPel09Lps+atOmipxfHZ1Op9PpdDqdTqfTv5l+09Op/J9uB3wZr13Iu93vPwF1Zk6rGm4PmXnlydPpdDqdTqfT6XQ6nR6f2n9vR7v/flP1UqtrsP+ZaHjsmjpuRQ81Op1Op9PpdDqdTqeffxfyaFLN6wh6PTLRSCS966mGXt63/77tyV7f90+L4/XXd9adTqfT6XQ6nU6n0+nnqmfx5Ol0Op1Op9PpdDqdTqfT/4/6v5M4/FxpgR5OAAAAAElFTkSuQmCC" },
+        "PNR-SIM-B02": { url: "https://q.me-qr.com/59ew3zdl", img: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA+gAAAPoAQAAAABl2OlJAAAFOUlEQVR42u3dQVJiSRAA0KyGCGaHN6BvgjcDjzInGbwJ3gAXE4ERavVCGMui6oO0EzPgy83vJoh6+v/fpJmVlXL8h/Ej6HQ6nU6n0+l0Op1Op9PpdDqd/n31yDnn/DzwhWl+j9Xus3nOeRkRi93n+4X+WTCftqznTqfT6XQ6nU6n0+n069IfUko/G5/fpbeIiNhfIyKnlH58Th/lw9hU354XOfxil8Pv/13m8EUMLuu50+l0Op1Op9PpdDo9Lq4CPso5b+NjiXqzu66rLLqMZbFQ8bVULFtWwifFsirgdDqdTqfT6XQ6nU6nf7E+2+Xrdyml23irvS9bfwzI+dWdp9PpdDqdTqfT6XR6fOsK+KzoIR9Y8DW+tAI+q2rwZSwOu9Y9dzqdTqfT6XQ6nU6nX7k+6ez/rnegz4vu9bvdzvNczHOL/j7wrTtPp9PpdDqdTqfT6XR6/Csz2NfxXnufF9dlHM5vq+rvZrDT6XQ6nU6n0+l0Ov2bZdDRmIR+Qgf7YAYd+dRYF7vQy8lxA/rR8NbR6XQ6nU6n0+l0Ov2y8veytbzuYp9WGfSq6mCPwxnsqbELfdtqlPfc6XQ6nU6n0+l0Op1OPyXGERHxMt4l1kWW/XgTMc3lHLeI+9RfKUVEjhjKySdbd55Op9PpdDqdTqfT6XENHey9GW51zDs95J0TzPYV8ElxrSrgvQnwLXkVhzPY8xmz2L11dDqdTqfT6XQ6nU6/3DPUJkXmXM5vWzdmsA/MXa/PUGsl6DrY6XQ6nU6n0+l0Op1OP7P+vm2NeqtiFe/V70YO39uBPjHDjU6n0+l0Op1Op9Pp1zuDPeKwAl7HYjiDjuFTzEaNKXKbxvT3ON4/n4/00HvudDqdTqfT6XQ6nU6/og72ehf6rKp+tzrYB2awR7XBfaODnU6n0+l0Op1Op9Pp9N87Qy2qzvV1lb+Xp5AvOnl8Ec+NKXLydzqdTqfT6XQ6nU6nX1EGHY0O9lm1Bzz6c9hTlUFHv4M9OkXyGOhi/0SMer+ct45Op9PpdDqdTqfT6Zc9w63sYq/z9nlxXfbPUCvnt2Uz3Oh0Op1Op9PpdDqdTv+dGH/431OKmOz2kT/exK4C/nZ9+Pl2vU+dPwREo/Id8dL4+uNNxHTjudPpdDqdTqfT6XQ6PS55Bnt5CnmcOIP9yAT0aBySVnWwjzq70NfVT1H3zy/656C3xrt/+AW9dXQ6nU6n0+l0Op1Ov+z8PdfD0otMel7McDshg+4l6Ga40el0Op1Op9PpdDqd/kl9VOTsdZK9qSrgq4i4Tyn9VeTwKaXU2IFez2Gvx8O583Q6nU6n0+l0Op1Oj8vaA/4y7n9jWqTQDylivoruXvDqo5dxxOj5y3/3enpcPq0G77nT6XQ6nU6n0+l0Ov0KZri1Eu39HLd9zNa73P22v2KO2Hemj6qU+umPiMnWnafT6XQ6nU6n0+l0Oj3O3YE+6nSvT6uz1FZxuAt9v1DVxR6dCXITZ6jR6XQ6nU6n0+l0Oj0u+hSzY/FQtKjfLc9Gn9LZp5jNqxnsA5GqHegHA+a9dXQ6nU6n0+l0Op1Oj6uqgK+jfYrZohjU1pjhtl+2XL4c8a4CTqfT6XQ6nU6n0+l0+hl6fX5aVPPX/0wp3cZ7JTyllJYfO9jTLofPKaVxcX7a3ymlac75Mb3FjTtPp9PpdDqdTqfT6fS46FPI6ygr4L0oK+HVHvBRZ/lPnEI+q3agx/HO9deiBh+N+vvGW0en0+l0Op1Op9Pp9EvSU3bn6XQ6nU6n0+l0Op1Op9P/j/ovYWq4Mv+EKw8AAAAASUVORK5CYII=" },
+        "PNR-SIM-C03": { url: "https://q.me-qr.com/xbr091x9", img: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA+gAAAPoAQAAAABl2OlJAAAFVElEQVR42u3dTVJiSRAA4KzGCHqnN6BvQt9kjgLcTG8Cy97hTiKEmoUPTYr3EHWMGZivNm2j1uf72WRkVmap8S+uH0Gn0+l0Op1Op9PpdDqdTqfT6fT/rx611lqfT/zAbX1Zy4iY1FrvI2Ja+1e34S4iyjnbeu50Op1Op9PpdDqdTr+uCHrZ8/m01jrv3/ATEfSoJx5fD6j351/dyW29dXQ6nU6n0+l0Op1OvxT95uB/m58pwO4JnyfLiIcSMa0Ri9LE7W9flubo1zYp4yd3nk6n0+l0Op1Op9Pp9G/RJ10OflVKmTUZ8FlXuV665c7T6XQ6nU6n0+l0Op3etxbHUXMtpfz4fn3W1dDPmlPonjudTqfT6XQ6nU6n0+NqT6APHdbu6+GWI+jUu62+VrDX87b13Ol0Op1Op9PpdDqdTv9nO8jl/uv3qYPcrInf9WCn0+l0Op1Op9PpdHpcfQ+3j6yHrm59sfhq/P6ZNY/BPPwu5eBPLm8dnU6n0+l0Op1Op9PjojLgeT1FxLiZYDbpvncfh1PMZj1z1LoIOnqi6H379bEImk6n0+l0Op1Op9Pp9I/r2/K2frZl5rXWh+57f9VaF10f9nlPH/Za667rHle6OH5bSrmJiE3aelNKuXPn6XQ6nU6n0+l0Op0eV3kGPOK4h1sbQTerpD5uT6fPgI96WrytP3gZPR+P0sWN27/CW0en0+l0Op1Op9Pp9MurYH9KpeXrJgO+TFXsdWAKee7FPtCD/UkPNzqdTqfT6XQ6nU6n07+efx83WfAcw9eB+H0g/97Xg31shhqdTqfT6XQ6nU6n0+MqerBvur7q45SrfixvX0+W50fm5fizTRm89qEi91NgPone5N9373SQW3vr6HQ6nU6n0+l0Op1+mfq2lHKbQt3bWuuqlPKrq15fvs5OK+V3s8uilJKi6Nr1cYvUwy1S9PxHDzc6nU6n0+l0Op1Op9PjSxXs+SR6bbrHDU0hbzLgu+jv5dYedFfBTqfT6XQ6nU6n0+n0C9f3Y8Yeuwx4RMQqTTr7/XFo2zMkrdNHfeXlcdxFLk5Usjd92HP392fPnU6n0+l0Op1Op9PpcTU92NtD2rXJgu/np01TBnw2kAlverDnOWoHW3vudDqdTqfT6XQ6nU6nf26G2lPKfOdM+KTpvz6tvWvfu213wlTBTqfT6XQ6nU6n0+n0C4+go6kdX5+xwcAEs907v9ZMMRv3VLHfptz7MsXt96cvZzcwR23cXqS3jk6n0+l0Op1Op9PpcVEz1LY3EaPnnvlpd4c/nWeoTVMY3QTw+7i8b46aO0+n0+l0Op1Op9PpdPon9f0x8TZF3fZvWzXd4xallHlE7DvLpflppeck+mM3pm3tztPpdDqdTqfT6XQ6PS56ilkMlJovz99sN9AFPfdwWx9XsJ+zJu9Ur7+zVLDT6XQ6nU6n0+l0Oj0uu4I94q2CPa+2gn1VIqb1+OdK+re+VbCPap6hdlgc77nT6XQ6nU6n0+l0Op3+ifg9ImKTJpTfrnPm+/QuNcXvZfj0+aaN4T13Op1Op9PpdDqdTqdfl77qznj/ioiHcrzm8XIO/IytNqWUu++59jRHLa9RM6JtX0PvudPpdDqdTqfT6XQ6PS7vBPqop3/b61HxNM0sr3m8zFCraY5aT++2POT8YHnudDqdTqfT6XQ6nU6nf1zPAfap+ecPXS/2Wa11n4OvTRyfusdFyr3/dOfpdDqdTqfT6XQ6nR5X24M9TzKbvtMJvaeOPCfXv9CDPdJfMI+v9V/31tHpdDqdTqfT6XQ6/ZL0Ut15Op1Op9PpdDqdTqfT6fT/ov43Lhs6oDjrvbwAAAAASUVORK5CYII=" },
+        "PNR-SIM-D04": { url: "https://q.me-qr.com/64bssblo", img: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA+gAAAPoAQAAAABl2OlJAAAFbElEQVR42u3dPVIjSRAG0EzEBnhwA7jBHoGZk0mcbOAmYK4HHhMB1BrqRqVStQZB7MxKvHLEj+gHapxPmZWVJf7gOgo6nU6n0+l0Op1Op9PpdDqdTqd/XT1KKaU8b3nCWVmtm+FrV6WUxfDxfPje28VKeY2IfM9l3Xc6nU6n0+l0Op1Op++LfvyuZ91fRlzcrT6/zfXv56fz+6xsrochaN9FxEUnx9fZfSK/b7us/E6n0+l0Op1Op9Pp9Ni/CvislPIU6yXqt6g7pOioKuDjWlQXqlJ0fdm6En4iQdPpdDqdTqfT6XQ6nf7f5fe2+l2v+XQHu/xOp9PpdDqdTqfT6fT4Wh3s703kR7/tb5936u9Ddn913+l0Op1Op9PpdDqdHgdbAZ/crN1ZiyZJVx3s9oDT6XQ6nU6n0+l0Op3+B2aw38VyhttNLHef31Rz2Ovu9U5+N4OdTqfT6XQ6nU6n0+lfTL/PzG+dr19nZkREDo+75/f3rLvYnB5Xmgzf5PdfLvedTqfT6XQ6nU6n0+mxVxXwcT3FashadCrgvzqJvNn7nc0s9pqQoOl0Op1Op9PpdDqdTv9Afn+qhqT3dp+3Gf6q2YXeKadPzWBXAafT6XQ6nU6n0+l0euznDPaXahT7z4w4GeL0Y0acPfRnsN92+tUzIsr6LPaX3GmC3FMnw9fZve1cX2xOkGvr8DMd7HQ6nU6n0+l0Op1OP5wz1MagfTIE8MfziLMScZ8RF6X/09fX69l9rXt99bZAm+HHtwfcdzqdTqfT6XQ6nU6n03fUZ1UXe8Sy8n2fmX8PFfD7XF8/mrPUxgp49ZS/quL6WFh/ioifmXnulafT6XQ6nU6n0+l0+n7qL5l5OsTbcZ1HxGNmXkavgz1zUX3+kRns63/7SSfD3w0ft2eoxfZxdK9b0Lchde47nU6n0+l0Op1Op9Nj7zrYZ8/D7vOqg/0xp3eeXzUxuqx2oJejZQf7srC+7GCflVWD/Lix3X2n0+l0Op1Op9PpdDp9B70dlP6YmRcTJ5DfDI/fhxp9aWaxZ+aslPIyfPu4c3mvPJ1Op9PpdDqdTqfT4zBmsL8l6fP+T7Xz16vZ6+16yaG4fhrr89vW6+/RG/G24yqrye/1BDn3nU6n0+l0Op1Op9PpcRinkLeD1h5ifQ94ffp4veZVlTzaGeyrqvesOeh8vLRTzOh0Op1Op9PpdDqdTv9gfq8D9sM7LjDfzO9Zxfpehj9xCjmdTqfT6XQ6nU6n02PvTyGPt33g779K89SSEfm62UM+drF3xqbXh5yNNfi2/l7X4K+a2nszez2bXef12wPyO51Op9PpdDqdTqfTYz8r4KUTb9vqdy9FRywr4PUp5BMnmM10sNPpdDqdTqfT6XQ6nf75/L5t3VWnkEesqt+L/sVeY7OLXX6n0+l0Op1Op9PpdPqB7AGfWmfVKWZRJejFdBx/rXrIZ59P0BdbJsnN+xPkeuuk+Q3819HpdDqdTqfT6XQ6fQ/1WafyPXax32fm5fD4LSJuM/PH8JysTiPPzGy61p/fNrhnnlZJ+sErT6fT6XQ6nU6n0+l0+sf0n7la5xOV8JtY1t+/V7m9k91Ldanj5oi2f8bLe+XpdDqdTqfT6XQ6nR4Hc4pZr4M9OieZVRfcNsOtHrC+Qwd727ne7kKfOEftuanDrx3P5r+OTqfT6XQ6nU6n0+mHl9/r6veYnOfTY9/aOW4bJ5Cb4Uan0+l0Op1Op9PpdPrH8ntvB/pZZw771fbcHk0FPCYG08nvdDqdTqfT6XQ6nU4/sBnsZUsX+w5T0H9/gu5NgDdBjk6n0+l0Op1Op9Ppe6dn8crT6XQ6nU6n0+l0Op1Op/8f9X8BTjpAyAi2KREAAAAASUVORK5CYII=" }
+      };
+
+      /* =================================================================
+         DATA 4 LOT CONTOH SIMULASI — 1.000 KG TOTAL (250 KG PER LOT)
+         Nama pemasok dan periode menggunakan label contoh eksplisit.
+         ================================================================= */
+      const LOTS = [
+        {
+          id: "PNR-SIM-A01",
+          short: "A01",
+          pemasok: "Pemasok Contoh A",
+          kecamatan: "Somagede",
+          periode: "Periode Contoh",
+          proses: "Natural",
+          sampleId: "SMP-SIM-A01",
+          segel: "SGL-SIM-101",
+          sample: { kadarAir: 11.6, cacatPct: 2.2, beratKg: 250 },
+          shipment: { kadarAir: 11.8, cacatPct: 2.5, beratKg: 250, fotoTercatat: true },
+          hariRfq: 2,
+          tepatWaktu: true,
+          pengeringanUlangKg: 0,
+          ringkasanPemasok: "Contoh simulasi: kadar air pra-kirim 11,8% (selisih +0,2% dari sampel 11,6%), cacat fisik 2,5% dari sampel 300 g (selisih +0,3%), dan berat 250 kg berada dalam batas toleransi contoh."
+        },
+        {
+          id: "PNR-SIM-B02",
+          short: "B02",
+          pemasok: "Pemasok Contoh B",
+          kecamatan: "Cilongok",
+          periode: "Periode Contoh",
+          proses: "Semi-Washed",
+          sampleId: "SMP-SIM-B02",
+          segel: "SGL-SIM-102",
+          sample: { kadarAir: 11.9, cacatPct: 2.8, beratKg: 250 },
+          shipment: { kadarAir: 12.2, cacatPct: 3.1, beratKg: 248, fotoTercatat: true },
+          hariRfq: 1,
+          tepatWaktu: true,
+          pengeringanUlangKg: 0,
+          ringkasanPemasok: "Contoh simulasi: selisih kadar air +0,3%, selisih cacat fisik +0,3% (sampel 300 g), dan selisih berat 2 kg masih masuk toleransi contoh."
+        },
+        {
+          id: "PNR-SIM-C03",
+          short: "C03",
+          pemasok: "Pemasok Contoh C",
+          kecamatan: "Kedungbanteng",
+          periode: "Periode Contoh",
+          proses: "Natural",
+          sampleId: "SMP-SIM-C03",
+          segel: "SGL-SIM-103",
+          sample: { kadarAir: 11.7, cacatPct: 2.5, beratKg: 250 },
+          shipment: { kadarAir: 13.6, cacatPct: 4.4, beratKg: 246, fotoTercatat: true },
+          hariRfq: 3,
+          tepatWaktu: false,
+          pengeringanUlangKg: 250,
+          ringkasanPemasok: "Contoh simulasi: kadar air naik dari 11,7% ke 13,6% (selisih +1,9% & melewati acuan 12,5%) dan cacat fisik naik ke 4,4% (selisih +1,9% dari sampel 300 g). Lot ditahan untuk pengeringan ulang / cek ulang."
+        },
+        {
+          id: "PNR-SIM-D04",
+          short: "D04",
+          pemasok: "Pemasok Contoh D",
+          kecamatan: "Baturraden",
+          periode: "Periode Contoh",
+          proses: "Full-Washed",
+          sampleId: "SMP-SIM-D04",
+          segel: "SGL-SIM-104",
+          sample: { kadarAir: 11.4, cacatPct: 1.8, beratKg: 250 },
+          shipment: { kadarAir: 11.5, cacatPct: 2.0, beratKg: 250, fotoTercatat: false },
+          hariRfq: 2,
+          tepatWaktu: true,
+          pengeringanUlangKg: 0,
+          ringkasanPemasok: "Contoh simulasi: kecocokan parameter sampel-kiriman terpenuhi, namun catatan foto pemeriksaan pada lot contoh ini belum lengkap (berguna untuk menguji KPI cakupan dokumentasi)."
+        }
+      ];
+
+      /* Evaluasi Kunci Sampel-Kiriman & Toleransi secara dinamis */
+      function evaluateLot(lot) {
+        const dMoisture = Number((lot.shipment.kadarAir - lot.sample.kadarAir).toFixed(1));
+        const dDefect = Number((lot.shipment.cacatPct - lot.sample.cacatPct).toFixed(1));
+        const dWeight = Number((lot.shipment.beratKg - lot.sample.beratKg).toFixed(1));
+
+        const moistureOk = Math.abs(dMoisture) <= TOL_MOISTURE && lot.shipment.kadarAir <= REF_MOISTURE_MAX;
+        const defectOk = Math.abs(dDefect) <= TOL_DEFECT;
+        const weightOk = Math.abs(dWeight) <= TOL_WEIGHT;
+
+        const reasons = [];
+        if (!moistureOk) {
+          reasons.push(
+            lot.shipment.kadarAir > REF_MOISTURE_MAX
+              ? `kadar air ${fmtComma(lot.shipment.kadarAir)}% di atas acuan ${fmtComma(REF_MOISTURE_MAX)}% (selisih ${signed(dMoisture)})`
+              : `selisih kadar air ${signed(dMoisture)} di luar toleransi \u00b1${fmtComma(TOL_MOISTURE)}%`
+          );
+        }
+        if (!defectOk) {
+          reasons.push(`selisih cacat fisik ${signed(dDefect)} (sampel ${SAMPLE_GRAMS} g) di luar toleransi \u00b1${fmtComma(TOL_DEFECT)}%`);
+        }
+        if (!weightOk) {
+          reasons.push(`selisih berat ${signedKg(dWeight)} di luar toleransi \u00b1${TOL_WEIGHT} kg`);
+        }
+
+        const matched = moistureOk && defectOk && weightOk;
+        const docComplete = typeof lot.shipment.kadarAir === "number" && Boolean(lot.shipment.fotoTercatat);
+
+        return {
+          dMoisture,
+          dDefect,
+          dWeight,
+          moistureOk,
+          defectOk,
+          weightOk,
+          matched,
+          docComplete,
+          reasons,
+          statusLabel: matched ? "Sesuai Sampel & Toleransi" : "Ditahan \u00b7 Cek / Keringkan Ulang",
+          statusKey: matched ? "sesuai" : "ditahan"
+        };
+      }
+
+      const NAV_ITEMS = [
+        { id: "paspor", label: "Paspor Lot", short: "Paspor", icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>' },
+        { id: "rapor", label: "Rapor Lot", short: "Rapor", icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>' },
+        { id: "lot", label: "Daftar Lot", short: "Lot", icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>' },
+        { id: "label", label: "Label QR", short: "QR", icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>' },
+        { id: "info", label: "Info Layanan", short: "Info", icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>' }
+      ];
+
+      const FLOW_STEPS = [
+        { letter: "A", name: "RFQ" },
+        { letter: "B", name: "Pencarian Pemasok" },
+        { letter: "C", name: "Persetujuan Sampel" },
+        { letter: "D", name: "Verifikasi Lot" },
+        { letter: "E", name: "Rapor Lot" }
+      ];
+
+      const STORAGE_KEY = "panenara_sim_feedback_v2";
+
+      const state = {
+        tab: "paspor",
+        lotId: LOTS[0].id,
+        mode: "buyer",
+        activeLetter: "E",
+        filter: "all",
+        search: "",
+        logView: "table",
+        fbRating: "Sesuai",
+        motionActive: false // Dijeda secara bawaan (paused by default)
+      };
+
+      const $ = id => document.getElementById(id);
+      const getLot = () => LOTS.find(l => l.id === state.lotId) || LOTS[0];
+      const fmtComma = (n, d = 1) => Number(n).toFixed(d).replace(".", ",");
+      const signed = n => (n > 0 ? `+${fmtComma(n)}%` : `${fmtComma(n)}%`);
+      const signedKg = n => (n > 0 ? `+${fmtComma(n, 0)} kg` : `${fmtComma(n, 0)} kg`);
+      const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      const stCls = ev => ev.statusKey === "ditahan" ? "st-warn" : "st-ok";
+      const dtCls = ev => ev.statusKey === "ditahan" ? "dot-warn" : "dot-ok";
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      function copyText(text, msg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(msg);
+        } catch (err) {
+          showToast("Salin manual pada peramban ini.");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function loadFeedback() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) { return []; }
+      }
+
+      function saveFeedback(items) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+      }
+
+      function toggleMotion() {
+        state.motionActive = !state.motionActive;
+        document.body.classList.toggle("motion-active", state.motionActive);
+        document.body.classList.toggle("motion-paused", !state.motionActive);
+        $("motionLabel").textContent = state.motionActive ? "Gerak Latar" : "Jeda Latar";
+        $("motionDot").className = "status-dot " + (state.motionActive ? "dot-ok" : "dot-warn");
+        $("btnToggleMotionInfo").textContent = state.motionActive ? "Jeda Latar" : "Gerak Latar";
+        showToast(state.motionActive ? "Gerak latar diaktifkan." : "Gerak latar dijeda.");
+      }
+
+      /* QR asli per lot (gambar dari QR_ASSETS) */
+      function qrImgHtml(lot, px) {
+        const q = QR_ASSETS[lot.id];
+        if (!q) return "";
+        return `<img src="${q.img}" width="${px}" height="${px}" alt="QR ${esc(lot.id)} menuju ${esc(q.url)}" style="display:block; width:${px}px; height:${px}px; max-width:100%; height:auto; image-rendering:auto;" />`;
+      }
+
+      /* Navigation */
+      function initNav() {
+        $("desktopNav").innerHTML = NAV_ITEMS.map(it => `
+          <button type="button" class="side-nav-btn ${it.id === state.tab ? "active" : ""}" data-nav="${it.id}">
+            ${it.icon}<span>${it.label}</span>
+          </button>
+        `).join("");
+        $("desktopNav").querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.nav)));
+
+        $("mobileNav").innerHTML = NAV_ITEMS.map(it => `
+          <button type="button" class="mnav-btn ${it.id === state.tab ? "active" : ""}" data-mnav="${it.id}">
+            ${it.icon}<span class="mnav-label">${it.short}</span>
+          </button>
+        `).join("");
+        $("mobileNav").querySelectorAll("[data-mnav]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.mnav)));
+      }
+
+      function switchTab(tabId) {
+        state.tab = tabId;
+        const it = NAV_ITEMS.find(n => n.id === tabId) || NAV_ITEMS[0];
+        $("topSimBadge").innerHTML = `<span class="sim-dot"></span>Data Contoh / Simulasi &middot; ${it.label}`;
+        document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === tabId));
+        document.querySelectorAll("[data-mnav]").forEach(b => b.classList.toggle("active", b.dataset.mnav === tabId));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabId));
+        if (window.innerWidth < 960) window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function selectLot(id, goPaspor = false) {
+        state.lotId = id;
+        renderAll();
+        if (goPaspor) switchTab("paspor");
+      }
+
+      /* 3 SVG Proof Cards (Contoh Simulasi) */
+      function getEvidence(lot, ev) {
+        const isHold = ev.statusKey === "ditahan";
+        const mColor = ev.moistureOk ? "#62E3A6" : "#F7BE60";
+        let beans = "";
+        for (let i = 0; i < 12; i++) {
+          const cx = 30 + (i % 4) * 26;
+          const cy = 22 + Math.floor(i / 4) * 22;
+          const bad = i < Math.round((lot.shipment.cacatPct / 6) * 12);
+          beans += `<ellipse cx="${cx}" cy="${cy}" rx="8.5" ry="5" fill="${bad ? "#F7BE60" : "#80563D"}" stroke="#E8D5BD" stroke-opacity="${bad ? 0.9 : 0.4}" stroke-width="1"/>`;
+        }
+        return [
+          {
+            title: "Ilustrasi Foto Karung & Segel",
+            note: `Contoh simulasi: nomor segel ${lot.segel} tertaut ke ${lot.id} (${lot.shipment.beratKg} kg, ${lot.proses}). Status foto: ${lot.shipment.fotoTercatat ? "tercatat" : "belum tercatat"}.`,
+            svg: `<svg width="144" height="90" viewBox="0 0 144 90" fill="none">
+              <rect x="40" y="18" width="64" height="58" rx="14" fill="#4B2D20" stroke="#B88C65" stroke-width="1.3"/>
+              <path d="M48 18L55 9H89L96 18" stroke="#E8D5BD" stroke-opacity="0.7" stroke-width="1.2"/>
+              <rect x="48" y="34" width="48" height="26" rx="6" fill="#F8F4EE"/>
+              <text x="72" y="45" text-anchor="middle" font-size="5.2" font-weight="700" fill="#80563D">SEGEL CONTOH</text>
+              <text x="72" y="54" text-anchor="middle" font-size="5.5" font-weight="800" fill="#241710" font-family="monospace">${lot.segel}</text>
+            </svg>`
+          },
+          {
+            title: "Ilustrasi Ukur Kadar Air",
+            note: `Contoh simulasi: kadar air pra-kirim ${fmtComma(lot.shipment.kadarAir)}% (sampel ${fmtComma(lot.sample.kadarAir)}%, selisih ${signed(ev.dMoisture)}) terhadap acuan ${fmtComma(REF_MOISTURE_MAX)}% (kesepakatan pembeli; angka contoh simulasi).`,
+            svg: `<svg width="144" height="90" viewBox="0 0 144 90" fill="none">
+              <rect x="42" y="6" width="60" height="78" rx="11" fill="#241710" stroke="#B88C65" stroke-width="1.3"/>
+              <rect x="50" y="15" width="44" height="32" rx="6" fill="#180F0A" stroke="rgba(232,213,189,0.22)"/>
+              <text x="72" y="36" text-anchor="middle" font-size="11.5" font-weight="800" fill="${mColor}" font-family="monospace">${fmtComma(lot.shipment.kadarAir)}%</text>
+              <rect x="55" y="57" width="34" height="14" rx="7" fill="${mColor}" fill-opacity="0.18" stroke="${mColor}" stroke-width="0.9"/>
+              <text x="72" y="66.5" text-anchor="middle" font-size="5.2" font-weight="700" fill="${mColor}">${isHold ? "CEK ULANG" : "TOLERANSI"}</text>
+            </svg>`
+          },
+          {
+            title: "Ilustrasi Sampel Uji (300 g)",
+            note: `Contoh simulasi: cacat fisik pra-kirim ${fmtComma(lot.shipment.cacatPct)}% berat dari sampel ${SAMPLE_GRAMS} g (sampel acuan ${fmtComma(lot.sample.cacatPct)}%, selisih ${signed(ev.dDefect)}).`,
+            svg: `<svg width="144" height="90" viewBox="0 0 144 90" fill="none">
+              <rect x="12" y="8" width="120" height="74" rx="10" fill="#241710" stroke="rgba(232,213,189,0.22)"/>
+              ${beans}
+            </svg>`
+          }
+        ];
+      }
+
+      /* Render Selectors */
+      function renderSelectors() {
+        $("sidebarLots").innerHTML = LOTS.map(l => {
+          const ev = evaluateLot(l);
+          return `
+            <button type="button" class="side-lot-btn ${l.id === state.lotId ? "active" : ""}" data-slot="${l.id}">
+              <span style="display:flex; align-items:center; gap:8px;">
+                <span class="status-dot ${dtCls(ev)}"></span>
+                <span class="mono">${l.short}</span>
+              </span>
+              <span class="tabular" style="font-size:0.72rem; opacity:0.88;">${l.shipment.beratKg} kg</span>
+            </button>
+          `;
+        }).join("");
+        $("sidebarLots").querySelectorAll("[data-slot]").forEach(b => b.addEventListener("click", () => selectLot(b.dataset.slot, true)));
+
+        const stripHtml = LOTS.map(l => {
+          const ev = evaluateLot(l);
+          return `
+            <button type="button" class="lot-pill ${l.id === state.lotId ? "active" : ""}" data-strip="${l.id}">
+              <span class="status-dot ${dtCls(ev)}"></span>
+              <span class="mono">${l.short}</span>
+              <span style="color:var(--text-muted); font-size:0.74rem;">${l.kecamatan}</span>
+            </button>
+          `;
+        }).join("");
+        $("pasporLotStrip").innerHTML = stripHtml;
+        $("labelLotStrip").innerHTML = stripHtml;
+        document.querySelectorAll("[data-strip]").forEach(b => b.addEventListener("click", () => selectLot(b.dataset.strip, false)));
+      }
+
+      /* Profil pengguna contoh (peran simulasi, bukan orang sungguhan) */
+      function renderProfile(lot) {
+        const supplier = state.mode === "supplier";
+        const name = supplier ? lot.pemasok : "Pembeli Contoh";
+        const role = supplier ? `Pemasok \u00b7 ${lot.kecamatan}` : "Roastery (contoh)";
+        $("pcName").textContent = "Halo, " + name;
+        $("pcRole").textContent = role;
+        $("profileChip").setAttribute("aria-label", `Profil contoh: ${name}, ${role}`);
+      }
+
+      /* Render Tab 1: Paspor Lot */
+      function renderPaspor() {
+        const lot = getLot();
+        const ev = evaluateLot(lot);
+        renderProfile(lot);
+
+        $("heroId").textContent = lot.id;
+        $("heroOrigin").textContent = `${lot.pemasok} \u00b7 ${lot.kecamatan}`;
+        $("heroPeriod").textContent = lot.periode;
+        $("heroProcess").textContent = lot.proses;
+        $("heroWeight").textContent = `${lot.shipment.beratKg} kg`;
+        $("heroSample").textContent = lot.sampleId;
+        $("heroSeal").textContent = lot.segel;
+
+        const hs = $("heroStatus");
+        hs.textContent = ev.statusLabel;
+        hs.className = "status-pill " + stCls(ev);
+
+        const wrap = $("pasporModeContent");
+        if (state.mode === "buyer") {
+          const evs = getEvidence(lot, ev);
+          const reasonsHtml = ev.reasons.length
+            ? `<div class="result-banner show st-warn" style="margin-top:12px;"><strong>Catatan Selisih Toleransi (Contoh):</strong> ${esc(ev.reasons.join("; "))}.</div>`
+            : `<div class="result-banner show st-ok" style="margin-top:12px;"><strong>Dalam Toleransi Contoh:</strong> Kadar air, cacat fisik (sampel ${SAMPLE_GRAMS} g), dan berat lot sesuai acuan sampel yang disetujui.</div>`;
+
+          wrap.innerHTML = `
+            <article class="glass panel-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Kunci Sampel&ndash;Kiriman (Perbandingan Dinamis)</h2>
+                  <p class="card-sub">Membandingkan parameter Sampel Disetujui vs Pra-Kirim terhadap toleransi contoh (KA &plusmn;${fmtComma(TOL_MOISTURE)}% &amp; &le;${fmtComma(REF_MOISTURE_MAX)}%, cacat/300g &plusmn;${fmtComma(TOL_DEFECT)}%, berat &plusmn;${TOL_WEIGHT} kg).</p>
+                </div>
+                <span class="status-pill ${stCls(ev)}">${ev.matched ? "Terkunci \u00b7 Sesuai" : "Ditahan"}</span>
+              </div>
+
+              <div class="lock-chain tabular">
+                <div class="lock-node">
+                  <div class="micro-label">Sampel Disetujui</div>
+                  <div class="lock-val mono">${lot.sampleId}</div>
+                  <div class="lock-sub">KA ${fmtComma(lot.sample.kadarAir)}% &middot; Cacat ${fmtComma(lot.sample.cacatPct)}% &middot; ${lot.sample.beratKg} kg</div>
+                </div>
+                <div class="lock-link" aria-hidden="true"></div>
+                <div class="lock-node">
+                  <div class="micro-label">ID Lot &amp; Pra-Kirim</div>
+                  <div class="lock-val mono">${lot.id}</div>
+                  <div class="lock-sub">KA ${fmtComma(lot.shipment.kadarAir)}% &middot; Cacat ${fmtComma(lot.shipment.cacatPct)}% &middot; ${lot.shipment.beratKg} kg</div>
+                </div>
+                <div class="lock-link" aria-hidden="true"></div>
+                <div class="lock-node">
+                  <div class="micro-label">Nomor Segel</div>
+                  <div class="lock-val mono">${lot.segel}</div>
+                  <div class="lock-sub">${lot.kecamatan} &middot; ${lot.periode}</div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="compare-table tabular">
+                  <thead>
+                    <tr>
+                      <th>Parameter</th>
+                      <th>Sampel Disetujui</th>
+                      <th>Pra-Kirim</th>
+                      <th>Selisih</th>
+                      <th>Hasil</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Kadar Air (kesepakatan pembeli &le;${fmtComma(REF_MOISTURE_MAX)}%*)</td>
+                      <td>${fmtComma(lot.sample.kadarAir)}%</td>
+                      <td>${fmtComma(lot.shipment.kadarAir)}%</td>
+                      <td class="mono">${signed(ev.dMoisture)}</td>
+                      <td><span class="status-pill ${ev.moistureOk ? "st-ok" : "st-warn"}" style="padding:2px 8px; font-size:0.68rem;">${ev.moistureOk ? "Sesuai" : "Cek Ulang"}</span></td>
+                    </tr>
+                    <tr>
+                      <td>Cacat Fisik (sampel ${SAMPLE_GRAMS} g)</td>
+                      <td>${fmtComma(lot.sample.cacatPct)}%</td>
+                      <td>${fmtComma(lot.shipment.cacatPct)}%</td>
+                      <td class="mono">${signed(ev.dDefect)}</td>
+                      <td><span class="status-pill ${ev.defectOk ? "st-ok" : "st-warn"}" style="padding:2px 8px; font-size:0.68rem;">${ev.defectOk ? "Sesuai" : "Cek Ulang"}</span></td>
+                    </tr>
+                    <tr>
+                      <td>Berat Lot</td>
+                      <td>${lot.sample.beratKg} kg</td>
+                      <td>${lot.shipment.beratKg} kg</td>
+                      <td class="mono">${signedKg(ev.dWeight)}</td>
+                      <td><span class="status-pill ${ev.weightOk ? "st-ok" : "st-warn"}" style="padding:2px 8px; font-size:0.68rem;">${ev.weightOk ? "Sesuai" : "Cek Ulang"}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              ${reasonsHtml}
+              <p class="method-note">*Acuan kadar air &le;12,5% mengikuti kesepakatan pembeli (angka contoh simulasi). Cacat fisik (% berat) dihitung dari sampel uji ${SAMPLE_GRAMS} g.</p>
+            </article>
+
+            <article class="glass panel-card no-print">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Pemeriksa Nomor Segel</h3>
+                  <p class="card-sub">Ketik nomor segel pada karung contoh atau gunakan tombol uji cepat.</p>
+                </div>
+              </div>
+              <div class="input-row">
+                <input type="text" class="text-input mono" id="sealInput" placeholder="Contoh: ${lot.segel}" aria-label="Nomor segel" />
+                <button type="button" class="btn-cta" id="btnCheckSeal">Cek Segel</button>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+                <button type="button" class="btn-glass btn-sm" id="btnTryValid">Uji Valid (${lot.segel})</button>
+                <button type="button" class="btn-glass btn-sm" id="btnTryWrong">Uji Salah (SGL-SIM-999)</button>
+              </div>
+              <div class="result-banner" id="sealResult" role="status"></div>
+            </article>
+
+            <div class="grid-4 tabular">
+              <div class="glass panel-card" style="padding:16px;">
+                <div class="micro-label">Kadar Air Pra-Kirim</div>
+                <div style="font-size:1.38rem; font-weight:800; color:${ev.moistureOk ? "var(--ok-text)" : "var(--warn-text)"}; margin:4px 0 2px;">${fmtComma(lot.shipment.kadarAir)}%</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Selisih ${signed(ev.dMoisture)} &middot; kesepakatan &le;12,5%</div>
+              </div>
+              <div class="glass panel-card" style="padding:16px;">
+                <div class="micro-label">Cacat Fisik (${SAMPLE_GRAMS} g)</div>
+                <div style="font-size:1.38rem; font-weight:800; color:${ev.defectOk ? "var(--text-primary)" : "var(--warn-text)"}; margin:4px 0 2px;">${fmtComma(lot.shipment.cacatPct)}%</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Selisih ${signed(ev.dDefect)} dari sampel</div>
+              </div>
+              <div class="glass panel-card" style="padding:16px;">
+                <div class="micro-label">RFQ &rarr; Daftar</div>
+                <div style="font-size:1.38rem; font-weight:800; color:var(--text-primary); margin:4px 0 2px;">${lot.hariRfq} hari</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Contoh pemetaan</div>
+              </div>
+              <div class="glass panel-card" style="padding:16px;">
+                <div class="micro-label">Dokumentasi &amp; Kirim</div>
+                <div style="font-size:1.38rem; font-weight:800; color:${ev.docComplete ? "var(--ok-text)" : "var(--warn-text)"}; margin:4px 0 2px;">${ev.docComplete ? "Lengkap" : "Tanpa Foto"}</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Kering ulang: ${lot.pengeringanUlangKg} kg</div>
+              </div>
+            </div>
+
+            <article class="glass panel-card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Ilustrasi Bukti Pemeriksaan (Contoh Simulasi)</h3>
+                  <p class="card-sub">Klik kartu untuk memperbesar ilustrasi bukti pemeriksaan contoh.</p>
+                </div>
+              </div>
+              <div class="grid-3" id="evGrid">
+                ${evs.map((item, i) => `
+                  <button type="button" class="ev-card" data-ev="${i}">
+                    <div class="ev-stage">${item.svg}</div>
+                    <div style="font-size:0.84rem; font-weight:700; color:var(--text-primary);">${item.title}</div>
+                    <div style="font-size:0.72rem; color:var(--text-muted);">Klik untuk perbesar</div>
+                  </button>
+                `).join("")}
+              </div>
+            </article>
+
+            <article class="glass panel-card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Linimasa Proses (A&ndash;E)</h3>
+                  <p class="card-sub">Klik huruf A&ndash;E untuk melihat tahap proses lot contoh ${lot.id}.</p>
+                </div>
+              </div>
+              <div class="flow-steps" id="flowSteps"></div>
+              <div class="glass-soft" id="flowDetail" style="font-size:0.82rem; color:var(--text-primary);"></div>
+            </article>
+          `;
+
+          const verifySeal = val => {
+            const box = $("sealResult");
+            const clean = (val || "").trim().toUpperCase();
+            if (!clean) {
+              box.className = "result-banner show st-warn";
+              box.textContent = "Masukkan nomor segel contoh terlebih dahulu.";
+              return;
+            }
+            if (clean === lot.segel.toUpperCase()) {
+              box.className = "result-banner show " + stCls(ev);
+              box.innerHTML = ev.statusKey === "ditahan"
+                ? `<strong>Segel Contoh Terdaftar &middot; Lot Ditahan:</strong> Nomor <span class="mono">${esc(clean)}</span> cocok dengan ${lot.id}, tetapi lot berstatus ditahan (${esc(ev.reasons.join("; "))}).`
+                : `<strong>Segel Contoh Cocok:</strong> Nomor <span class="mono">${esc(clean)}</span> sesuai dengan catatan contoh ${lot.id} (${lot.sampleId}).`;
+            } else {
+              box.className = "result-banner show st-err";
+              box.innerHTML = `<strong>Segel Tidak Cocok:</strong> Nomor <span class="mono">${esc(clean)}</span> tidak sesuai dengan catatan pra-kirim contoh (${lot.segel}).`;
+            }
+          };
+
+          $("btnCheckSeal").addEventListener("click", () => verifySeal($("sealInput").value));
+          $("btnTryValid").addEventListener("click", () => {
+            $("sealInput").value = lot.segel;
+            verifySeal(lot.segel);
+          });
+          $("btnTryWrong").addEventListener("click", () => {
+            $("sealInput").value = "SGL-SIM-999";
+            verifySeal("SGL-SIM-999");
+          });
+
+          $("evGrid").querySelectorAll("[data-ev]").forEach(b => {
+            b.addEventListener("click", () => {
+              const item = evs[Number(b.dataset.ev)];
+              $("evModalTitle").textContent = item.title;
+              $("evModalSub").textContent = `${lot.id} \u00b7 ${lot.kecamatan} \u00b7 Contoh Simulasi`;
+              $("evModalStage").innerHTML = item.svg;
+              $("evModalNote").textContent = item.note;
+              $("evModal").classList.add("open");
+            });
+          });
+
+          renderFlow(lot, ev);
+        } else {
+          /* MODE PEMASOK */
+          const isHold = ev.statusKey === "ditahan";
+          const mPct = Math.min(100, Math.max(0, ((lot.shipment.kadarAir - 9) / 7) * 100));
+          const limPct = ((REF_MOISTURE_MAX - 9) / 7) * 100;
+          const dPct = Math.min(100, (lot.shipment.cacatPct / 6) * 100);
+
+          wrap.innerHTML = `
+            <article class="glass panel-card">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                <div>
+                  <div class="micro-label" style="color:var(--cacau-5);">Umpan Balik Lot Pemasok (Contoh Simulasi)</div>
+                  <h2 style="font-size:1.32rem; font-weight:800; color:${isHold ? "var(--warn-text)" : "var(--ok-text)"}; margin-top:4px;">${ev.statusLabel}</h2>
+                  <p style="font-size:0.84rem; color:var(--text-primary); margin-top:4px;">${lot.pemasok} &middot; ${lot.kecamatan} &middot; ${lot.proses} &middot; ${lot.periode}</p>
+                </div>
+                <span class="status-pill ${stCls(ev)}">${lot.shipment.beratKg} kg</span>
+              </div>
+            </article>
+
+            <div class="grid-2 tabular">
+              <article class="glass panel-card">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
+                  <span style="font-size:0.86rem; font-weight:700; color:var(--text-primary);">Kadar Air vs Kesepakatan Pembeli (12,5%*)</span>
+                  <strong style="font-size:1.28rem; color:${ev.moistureOk ? "var(--ok-text)" : "var(--warn-text)"};">${fmtComma(lot.shipment.kadarAir)}%</strong>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${mPct}%; background:${ev.moistureOk ? "linear-gradient(90deg, #3DA070, #62E3A6)" : "linear-gradient(90deg, #B88C65, #F7BE60)"};"></div>
+                  <div style="position:absolute; top:-4px; bottom:-4px; left:${limPct}%; width:2px; background:#F7F1E8;" title="Kesepakatan pembeli 12,5%"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin-top:8px;">
+                  <span>9%</span><span>Kesepakatan pembeli 12,5%</span><span>16%</span>
+                </div>
+                <p class="method-note">*Mengikuti kesepakatan pembeli (angka contoh simulasi).</p>
+              </article>
+
+              <article class="glass panel-card">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
+                  <span style="font-size:0.86rem; font-weight:700; color:var(--text-primary);">Cacat Fisik (Sampel ${SAMPLE_GRAMS} g)</span>
+                  <strong style="font-size:1.28rem; color:${ev.defectOk ? "var(--cacau-5)" : "var(--warn-text)"};">${fmtComma(lot.shipment.cacatPct)}%</strong>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${dPct}%; background:linear-gradient(90deg, #80563D, #E8D5BD);"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin-top:8px;">
+                  <span>0%</span><span>Selisih ${signed(ev.dDefect)}</span><span>6%</span>
+                </div>
+                <p class="method-note">% berat cacat fisik dihitung dari sampel uji ${SAMPLE_GRAMS} g.</p>
+              </article>
+            </div>
+
+            <article class="glass panel-card">
+              <h3 class="card-title" style="margin-bottom:8px;">Catatan &amp; Umpan Balik Contoh</h3>
+              <p style="font-size:0.86rem; color:var(--text-primary); line-height:1.6;">${lot.ringkasanPemasok}</p>
+              <div class="glass-soft" style="margin-top:12px; font-size:0.8rem; color:var(--cacau-5);">
+                Untuk persoalan teknis pascapanen, dikonsultasikan dengan ahli. Bukan pedagang, laboratorium, atau penjamin mutu.
+              </div>
+            </article>
+          `;
+        }
+      }
+
+      function renderFlow(lot, ev) {
+        const stepsEl = $("flowSteps");
+        const detailEl = $("flowDetail");
+        if (!stepsEl || !detailEl) return;
+
+        const desc = {
+          A: `Permintaan pembelian (RFQ) diterima untuk kebutuhan ${lot.sample.beratKg} kg ${lot.proses} (${lot.periode}).`,
+          B: `${lot.pemasok} (${lot.kecamatan}) dipetakan dalam ${lot.hariRfq} hari sejak RFQ diterima.`,
+          C: `Sampel acuan ${lot.sampleId} dicatat (kadar air ${fmtComma(lot.sample.kadarAir)}%, cacat ${fmtComma(lot.sample.cacatPct)}% per ${SAMPLE_GRAMS} g, berat ${lot.sample.beratKg} kg).`,
+          D: ev.matched
+            ? `Pemeriksaan pra-kirim ${lot.id} sesuai toleransi contoh; segel ${lot.segel} dikaitkan dengan lot. Diperiksa oleh Petugas Lapangan Contoh (peran contoh).`
+            : `Pemeriksaan pra-kirim ${lot.id} mencatat: ${ev.reasons.join("; ")}. Diperiksa oleh Petugas Lapangan Contoh (peran contoh).`,
+          E: `Rapor Lot disusun agar pembeli dan pemasok melihat perbandingan sampel-kiriman dan kelengkapan catatan.`
+        };
+
+        stepsEl.innerHTML = FLOW_STEPS.map(st => {
+          const warn = ev.statusKey === "ditahan" && st.letter === "D";
+          return `
+            <button type="button" class="flow-btn ${state.activeLetter === st.letter ? "active" : ""}" data-letter="${st.letter}">
+              <span class="step-letter" style="background:${warn ? "var(--warn-bg)" : "var(--ok-bg)"}; color:${warn ? "var(--warn-text)" : "var(--ok-text)"}; border:1px solid ${warn ? "var(--warn-border)" : "var(--ok-border)"};">${st.letter}</span>
+              <span style="font-size:0.74rem; font-weight:600; color:var(--text-primary);">${st.name}</span>
+            </button>
+          `;
+        }).join("");
+
+        stepsEl.querySelectorAll("[data-letter]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.activeLetter = btn.dataset.letter;
+            renderFlow(lot, ev);
+          });
+        });
+        const curStep = FLOW_STEPS.find(s => s.letter === state.activeLetter) || FLOW_STEPS[4];
+        detailEl.innerHTML = `<strong>${curStep.letter}. ${curStep.name}:</strong> ${desc[curStep.letter]}`;
+      }
+
+      /* Render Tab 2: Rapor Lot (Contoh Perhitungan) */
+      function renderRapor() {
+        const total = LOTS.length;
+        const evals = LOTS.map(l => ({ lot: l, ev: evaluateLot(l) }));
+
+        const matchedCount = evals.filter(x => x.ev.matched).length;
+        const matchedPct = Math.round((matchedCount / total) * 100);
+
+        const avgRfq = LOTS.reduce((s, l) => s + l.hariRfq, 0) / total;
+
+        const tepatCount = LOTS.filter(l => l.tepatWaktu).length;
+        const tepatPct = Math.round((tepatCount / total) * 100);
+
+        /* KPI Cakupan Dokumentasi: lot yang punya angka kadar air DAN foto dibagi jumlah lot diperiksa */
+        const docCount = evals.filter(x => x.ev.docComplete).length;
+        const docPct = Math.round((docCount / total) * 100);
+
+        const totalKg = LOTS.reduce((s, l) => s + l.shipment.beratKg, 0);
+        const ulangKg = LOTS.reduce((s, l) => s + l.pengeringanUlangKg, 0);
+        const ulangPct = Math.round((ulangKg / totalKg) * 100);
+
+        $("kpiGrid").innerHTML = `
+          <div class="glass-soft">
+            <div style="font-size:0.7rem; color:var(--text-muted);">Kesesuaian sampel&ndash;kiriman</div>
+            <div style="font-size:1.32rem; font-weight:800; color:var(--ok-text); margin:6px 0 2px;">${matchedCount}/${total} = ${matchedPct}%</div>
+            <div style="font-size:0.68rem; color:var(--text-muted);">lot sesuai sampel &amp; toleransi</div>
+          </div>
+          <div class="glass-soft">
+            <div style="font-size:0.7rem; color:var(--text-muted);">Rata-rata RFQ&rarr;daftar</div>
+            <div style="font-size:1.32rem; font-weight:800; color:var(--text-primary); margin:6px 0 2px;">${fmtComma(avgRfq)} hari</div>
+            <div style="font-size:0.68rem; color:var(--text-muted);">dari ${total} lot contoh</div>
+          </div>
+          <div class="glass-soft">
+            <div style="font-size:0.7rem; color:var(--text-muted);">Ketepatan waktu</div>
+            <div style="font-size:1.32rem; font-weight:800; color:var(--ok-text); margin:6px 0 2px;">${tepatCount}/${total} = ${tepatPct}%</div>
+            <div style="font-size:0.68rem; color:var(--text-muted);">kirim tepat waktu (contoh)</div>
+          </div>
+          <div class="glass-soft">
+            <div style="font-size:0.7rem; color:var(--text-muted);">Cakupan dokumentasi</div>
+            <div style="font-size:1.32rem; font-weight:800; color:var(--text-primary); margin:6px 0 2px;">${docCount}/${total} = ${docPct}%</div>
+            <div style="font-size:0.68rem; color:var(--text-muted);">kadar air + foto &divide; ${total} lot diperiksa</div>
+          </div>
+          <div class="glass-soft">
+            <div style="font-size:0.7rem; color:var(--text-muted);">Pengeringan ulang / penolakan</div>
+            <div style="font-size:1.32rem; font-weight:800; color:var(--warn-text); margin:6px 0 2px;">${ulangPct}%</div>
+            <div style="font-size:0.68rem; color:var(--text-muted);">${ulangKg}/${totalKg.toLocaleString("id-ID")} kg</div>
+          </div>
+        `;
+
+        /* Interactive SVG Moisture Bar Chart */
+        const w = 640, h = 232, padL = 42, padR = 24, padT = 22, padB = 46;
+        const cw = w - padL - padR, ch = h - padT - padB;
+        const slot = cw / LOTS.length, maxV = 15;
+        const limY = padT + ch - (REF_MOISTURE_MAX / maxV) * ch;
+
+        $("moistureChart").innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:100%; height:auto; display:block;">
+            <line x1="${padL}" y1="${padT + ch}" x2="${w - padR}" y2="${padT + ch}" stroke="rgba(232,213,189,0.28)"/>
+            <line x1="${padL}" y1="${limY}" x2="${w - padR}" y2="${limY}" stroke="#E8D5BD" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <text x="${w - padR}" y="${limY - 6}" text-anchor="end" font-size="9.5" font-weight="700" fill="#E8D5BD">Kesepakatan pembeli 12,5%</text>
+            ${LOTS.map((l, i) => {
+              const ev = evaluateLot(l);
+              const cx = padL + i * slot + slot / 2;
+              const bh = (l.shipment.kadarAir / maxV) * ch;
+              const fill = ev.statusKey === "ditahan" ? "#F7BE60" : "#E8D5BD";
+              return `
+                <g data-bar="${l.id}" style="cursor:pointer;">
+                  <rect x="${cx - 28}" y="${padT + ch - bh}" width="56" height="${bh}" rx="10" fill="${fill}" fill-opacity="0.92"/>
+                  <text x="${cx}" y="${padT + ch - bh - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="${fill}">${fmtComma(l.shipment.kadarAir)}%</text>
+                  <text x="${cx}" y="${h - 24}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F7F1E8">${l.kecamatan}</text>
+                  <text x="${cx}" y="${h - 10}" text-anchor="middle" font-size="8.5" fill="#E8D5BD">${l.short}</text>
+                </g>
+              `;
+            }).join("")}
+          </svg>
+        `;
+
+        $("moistureChart").querySelectorAll("[data-bar]").forEach(g => {
+          g.addEventListener("click", () => {
+            const l = LOTS.find(x => x.id === g.dataset.bar);
+            const ev = evaluateLot(l);
+            const b = $("chartBanner");
+            b.className = "result-banner show " + stCls(ev);
+            b.innerHTML = `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <span><strong>${l.id}</strong> (${l.pemasok} &middot; ${l.kecamatan}) &middot; KA ${fmtComma(l.shipment.kadarAir)}% (selisih ${signed(ev.dMoisture)}) &middot; Cacat ${fmtComma(l.shipment.cacatPct)}%/300g</span>
+              <button type="button" class="btn-glass btn-sm" id="btnBarGo">Buka Paspor &rarr;</button>
+            </div>`;
+            $("btnBarGo").addEventListener("click", () => selectLot(l.id, true));
+          });
+        });
+
+        $("raporTableBody").innerHTML = LOTS.map(l => {
+          const ev = evaluateLot(l);
+          return `
+            <tr data-row="${l.id}" class="${l.id === state.lotId ? "active-row" : ""}">
+              <td class="mono" style="font-weight:700;">${l.id}</td>
+              <td>${l.pemasok} (${l.kecamatan})</td>
+              <td>${fmtComma(l.sample.kadarAir)}% &rarr; <strong style="color:${ev.moistureOk ? "var(--ok-text)" : "var(--warn-text)"};">${fmtComma(l.shipment.kadarAir)}%</strong> (${signed(ev.dMoisture)})</td>
+              <td>${fmtComma(l.shipment.cacatPct)}% (${signed(ev.dDefect)})</td>
+              <td>${l.shipment.beratKg} kg</td>
+              <td>${l.hariRfq} hari</td>
+              <td><span class="status-pill ${stCls(ev)}">${ev.statusLabel}</span></td>
+            </tr>
+          `;
+        }).join("");
+        $("raporTableBody").querySelectorAll("[data-row]").forEach(tr => tr.addEventListener("click", () => selectLot(tr.dataset.row, true)));
+
+        $("fbLotSelect").innerHTML = LOTS.map(l => `<option value="${l.id}" ${l.id === state.lotId ? "selected" : ""}>${l.id} \u2014 ${l.pemasok} (${l.kecamatan})</option>`).join("");
+        renderFeedbackList();
+      }
+
+      function renderFeedbackList() {
+        const list = loadFeedback();
+        $("fbSavedList").innerHTML = list.length
+          ? list.map(it => `
+              <div class="glass-soft" style="font-size:0.81rem;">
+                <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                  <strong class="mono" style="color:var(--text-primary);">${esc(it.lotId)}</strong>
+                  <span class="status-pill ${it.rating === "Sesuai" ? "st-ok" : "st-warn"}" style="padding:2px 9px; font-size:0.68rem;">${esc(it.rating)}</span>
+                </div>
+                <div style="color:var(--text-primary);">${esc(it.note)}</div>
+                <div style="font-size:0.68rem; color:var(--text-muted); margin-top:4px;">${esc(it.date)} &middot; Contoh lokal</div>
+              </div>
+            `).join("")
+          : `<div style="font-size:0.78rem; color:var(--text-muted);">Belum ada umpan balik contoh tersimpan.</div>`;
+      }
+
+      /* Render Tab 3: Daftar Lot */
+      function renderLotList() {
+        const q = state.search.trim().toLowerCase();
+        const filtered = LOTS.filter(l => {
+          const ev = evaluateLot(l);
+          const okF = state.filter === "all" || ev.statusKey === state.filter;
+          const okQ = !q || l.id.toLowerCase().includes(q) || l.pemasok.toLowerCase().includes(q) || l.kecamatan.toLowerCase().includes(q) || l.proses.toLowerCase().includes(q) || l.segel.toLowerCase().includes(q);
+          return okF && okQ;
+        });
+
+        $("lotGrid").innerHTML = filtered.length
+          ? filtered.map(l => {
+              const ev = evaluateLot(l);
+              return `
+                <button type="button" class="glass-soft" data-lcard="${l.id}" style="text-align:left; cursor:pointer; transition:border-color 0.18s ease;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                    <span class="mono" style="font-weight:800; color:var(--text-primary);">${l.id}</span>
+                    <span class="status-pill ${stCls(ev)}" style="font-size:0.67rem; padding:3px 9px;">${ev.statusLabel}</span>
+                  </div>
+                  <div style="font-size:0.86rem; font-weight:600; color:var(--text-primary);">${l.pemasok}</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted); margin:3px 0 8px;">${l.kecamatan} &middot; ${l.proses} &middot; ${l.shipment.beratKg} kg &middot; ${l.periode}</div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-primary);" class="tabular">
+                    <span>KA: <strong>${fmtComma(l.shipment.kadarAir)}%</strong> (selisih ${signed(ev.dMoisture)})</span>
+                    <span class="mono">${l.segel}</span>
+                  </div>
+                </button>
+              `;
+            }).join("")
+          : `<div class="glass-soft" style="grid-column:1/-1; font-size:0.82rem; color:var(--text-muted);">Tidak ada lot contoh yang cocok dengan pencarian Anda.</div>`;
+
+        $("lotGrid").querySelectorAll("[data-lcard]").forEach(b => b.addEventListener("click", () => selectLot(b.dataset.lcard, true)));
+      }
+
+      /* Render Tab 4: Label QR & Log Data Drawer */
+      function renderLabelAndLog() {
+        const lot = getLot();
+        const ev = evaluateLot(lot);
+
+        $("tagId").textContent = lot.id;
+        $("tagOrigin").textContent = `${lot.pemasok}, ${lot.kecamatan}`;
+        $("tagPeriod").textContent = lot.periode;
+        $("tagProcess").textContent = lot.proses;
+        $("tagWeight").textContent = `${lot.shipment.beratKg} kg`;
+        $("tagSample").textContent = lot.sampleId;
+        $("tagSeal").textContent = lot.segel;
+
+        const qa = QR_ASSETS[lot.id];
+        $("tagTargetUrl").textContent = qa ? "Tautan: " + qa.url.replace(/^https?:\/\//, "") : "";
+        $("tagQrSvg").innerHTML = qrImgHtml(lot, 150);
+
+        const fb = loadFeedback().filter(x => x.lotId === lot.id);
+        const record = {
+          catatan_data: "DATA CONTOH / SIMULASI — BUKAN HASIL UJI ATAU TRANSAKSI AKTUAL",
+          periode: lot.periode,
+          id_lot: lot.id,
+          pemasok: lot.pemasok,
+          kecamatan: lot.kecamatan,
+          proses: lot.proses,
+          id_sampel: lot.sampleId,
+          sampel_disetujui: lot.sample,
+          pra_kirim: lot.shipment,
+          selisih_toleransi: {
+            kadar_air_persen: ev.dMoisture,
+            cacat_persen_300g: ev.dDefect,
+            berat_kg: ev.dWeight
+          },
+          nomor_segel: lot.segel,
+          status_evaluasi: ev.statusLabel,
+          dokumentasi_lengkap: ev.docComplete,
+          hari_rfq_daftar: lot.hariRfq,
+          pengeringan_ulang_kg: lot.pengeringanUlangKg,
+          umpan_balik_contoh_lokal: fb
+        };
+
+        const flatRows = [
+          ["catatan_data", record.catatan_data],
+          ["periode", record.periode],
+          ["id_lot", record.id_lot],
+          ["pemasok", record.pemasok],
+          ["kecamatan", record.kecamatan],
+          ["proses", record.proses],
+          ["id_sampel", record.id_sampel],
+          ["sampel_ka_cacat_berat", `${fmtComma(lot.sample.kadarAir)}% | ${fmtComma(lot.sample.cacatPct)}% (300g) | ${lot.sample.beratKg} kg`],
+          ["kiriman_ka_cacat_berat", `${fmtComma(lot.shipment.kadarAir)}% | ${fmtComma(lot.shipment.cacatPct)}% (300g) | ${lot.shipment.beratKg} kg`],
+          ["selisih_ka_cacat_kg", `${signed(ev.dMoisture)} | ${signed(ev.dDefect)} | ${signedKg(ev.dWeight)}`],
+          ["nomor_segel", record.nomor_segel],
+          ["status_evaluasi", record.status_evaluasi],
+          ["foto_tercatat", record.pra_kirim.fotoTercatat ? "Ya" : "Tidak"],
+          ["hari_rfq_daftar", `${record.hari_rfq_daftar} hari`],
+          ["pengeringan_ulang_kg", `${record.pengeringan_ulang_kg} kg`]
+        ];
+
+        $("logTableWrap").innerHTML = `
+          <table class="rapor-tbl tabular">
+            <tbody>
+              ${flatRows.map(([k, v]) => `
+                <tr>
+                  <th style="padding:7px 8px;">${esc(k)}</th>
+                  <td style="padding:7px 8px; white-space:normal;" class="mono">${esc(v)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+        $("logJsonWrap").textContent = JSON.stringify(record, null, 2);
+      }
+
+      function renderAll() {
+        renderSelectors();
+        renderPaspor();
+        renderRapor();
+        renderLotList();
+        renderLabelAndLog();
+      }
+
+      /* Wire Events */
+      $("btnToggleMotion").addEventListener("click", toggleMotion);
+      $("btnToggleMotionInfo").addEventListener("click", toggleMotion);
+
+      document.querySelectorAll("[data-mode]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === state.mode));
+          renderPaspor();
+        });
+      });
+
+      $("btnGoLabel").addEventListener("click", () => switchTab("label"));
+      $("lotSearchInput").addEventListener("input", e => { state.search = e.target.value; renderLotList(); });
+
+      $("filterPills").querySelectorAll("[data-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          $("filterPills").querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b === btn));
+          renderLotList();
+        });
+      });
+
+      $("fbRatingGroup").querySelectorAll("[data-rating]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.fbRating = btn.dataset.rating;
+          $("fbRatingGroup").querySelectorAll("[data-rating]").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      $("fbForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const items = loadFeedback();
+        items.unshift({
+          lotId: $("fbLotSelect").value,
+          rating: state.fbRating,
+          note: $("fbNoteInput").value.trim() || "Catatan contoh tanpa keterangan tambahan.",
+          date: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
+        });
+        saveFeedback(items);
+        $("fbNoteInput").value = "";
+        renderFeedbackList();
+        renderLabelAndLog();
+        showToast("Umpan balik contoh tersimpan lokal.");
+      });
+
+      function downloadQrPng() {
+        try {
+          const lot = getLot();
+          const qa = QR_ASSETS[lot.id];
+          if (!qa) { showToast("QR lot ini belum tersedia."); return; }
+          const img = new Image();
+          img.onload = function () {
+            try {
+              const pad = 40;
+              const qrSize = 480;
+              const labelHeight = 100;
+              const canvas = document.createElement("canvas");
+              canvas.width = qrSize + pad * 2;
+              canvas.height = qrSize + pad * 2 + labelHeight;
+              const ctx = canvas.getContext("2d");
+
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.strokeStyle = "#80563D";
+              ctx.lineWidth = 4;
+              ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+
+              ctx.drawImage(img, pad, pad, qrSize, qrSize);
+
+              ctx.textAlign = "center";
+              ctx.fillStyle = "#241710";
+              ctx.font = "bold 22px monospace";
+              ctx.fillText(lot.id, canvas.width / 2, qrSize + pad + 36);
+              ctx.fillStyle = "#4B2D20";
+              ctx.font = "bold 14px sans-serif";
+              ctx.fillText("QR LOT \u00b7 CONTOH SIMULASI", canvas.width / 2, qrSize + pad + 62);
+              ctx.fillStyle = "#6B442E";
+              ctx.font = "12px sans-serif";
+              ctx.fillText("Bukan hasil uji/transaksi aktual \u00b7 Segel: " + lot.segel, canvas.width / 2, qrSize + pad + 84);
+
+              canvas.toBlob(function (pngBlob) {
+                if (!pngBlob) { showToast("Gagal membuat berkas PNG."); return; }
+                const pngUrl = URL.createObjectURL(pngBlob);
+                const a = document.createElement("a");
+                a.href = pngUrl;
+                a.download = `PANENARA-QR-${lot.id}-SIMULASI.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(pngUrl), 1500);
+                showToast(`QR ${lot.id} (PNG) diunduh.`);
+              }, "image/png");
+            } catch (canvasErr) {
+              showToast("Tidak dapat mengekspor PNG di perangkat ini.");
+            }
+          };
+          img.onerror = function () { showToast("Gagal memuat gambar QR untuk diunduh."); };
+          img.src = qa.img;
+        } catch (err) {
+          showToast("Terjadi kendala saat mengunduh QR.");
+        }
+      }
+
+      $("btnDownloadQrPng").addEventListener("click", downloadQrPng);
+
+      /* ===== Panel profil: identitas contoh, hak akses, info sesi ===== */
+      let clearArmed = false;
+      function renderProfileDrawer() {
+        const lot = getLot();
+        const ev = evaluateLot(lot);
+        const supplier = state.mode === "supplier";
+        const fbAll = loadFeedback();
+        const totalKg = LOTS.reduce((sum, l) => sum + l.sample.beratKg, 0);
+        const okCount = LOTS.filter(l => evaluateLot(l).matched).length;
+
+        const prof = supplier ? {
+          name: lot.pemasok,
+          role: `Pemasok (contoh) \u00b7 ${lot.kecamatan}`,
+          id: `USR-SIM-PEMASOK-${lot.short.charAt(0)}`,
+          org: `Kelompok tani contoh \u00b7 ${lot.kecamatan}`,
+          rows: [
+            ["Lot terkait", `${lot.id} (${lot.proses}, ${lot.shipment.beratKg} kg)`],
+            ["ID Sampel", lot.sampleId],
+            ["Nomor segel", lot.segel],
+            ["Status lot", ev.statusLabel],
+            ["Umpan balik tersimpan", `${fbAll.filter(x => x.lotId === lot.id).length} untuk lot ini`]
+          ],
+          perms: [
+            ["Melihat selisih sampel\u2013kiriman lot sendiri", true],
+            ["Menerima umpan balik kadar air & cacat fisik", true],
+            ["Melihat lot pemasok lain", false],
+            ["Mengubah data pemeriksaan", false]
+          ]
+        } : {
+          name: "Pembeli Contoh",
+          role: "Roastery (contoh)",
+          id: "USR-SIM-PEMBELI-01",
+          org: "Roastery contoh (bukan perusahaan sungguhan)",
+          rows: [
+            ["RFQ contoh", `Robusta \u00b1${totalKg.toLocaleString("id-ID")} kg, ${LOTS.length} lot`],
+            ["Lot dipantau", LOTS.map(l => l.short).join(", ")],
+            ["Sesuai / ditahan", `${okCount} sesuai \u00b7 ${LOTS.length - okCount} ditahan`],
+            ["Pemeriksa lapangan", "Petugas Lapangan Contoh"],
+            ["Umpan balik tersimpan", `${fbAll.length} catatan`]
+          ],
+          perms: [
+            ["Melihat Paspor Lot & Rapor Lot semua lot", true],
+            ["Memeriksa nomor segel", true],
+            ["Memberi umpan balik pascapenerimaan", true],
+            ["Mengubah data pemeriksaan", false]
+          ]
+        };
+
+        $("profileBody").innerHTML = `
+          <div class="glass-soft" style="display:flex; align-items:center; gap:14px;">
+            <span class="avatar avatar-lg" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>
+            <div style="min-width:0;">
+              <div style="font-size:1.04rem; font-weight:800; color:var(--text-primary);">${esc(prof.name)}</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">${esc(prof.role)}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="micro-label" style="margin-bottom:6px;">Ganti peran (untuk dicoba)</div>
+            <div class="segmented" role="group" aria-label="Ganti peran contoh">
+              <button type="button" class="seg-btn ${supplier ? "" : "active"}" data-pmode="buyer" style="min-height:34px; padding:0 14px; font-size:0.76rem;">Pembeli</button>
+              <button type="button" class="seg-btn ${supplier ? "active" : ""}" data-pmode="supplier" style="min-height:34px; padding:0 14px; font-size:0.76rem;">Pemasok</button>
+            </div>
+          </div>
+
+          <div class="glass-soft">
+            <div class="micro-label" style="margin-bottom:4px;">Identitas contoh</div>
+            <div class="kv"><span>ID akun contoh</span><span class="mono">${esc(prof.id)}</span></div>
+            <div class="kv"><span>Organisasi</span><span>${esc(prof.org)}</span></div>
+            <div class="kv"><span>Periode</span><span>${esc(lot.periode)}</span></div>
+          </div>
+
+          <div class="glass-soft">
+            <div class="micro-label" style="margin-bottom:4px;">${supplier ? "Lot saya" : "Kebutuhan & lot"} (contoh)</div>
+            ${prof.rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}
+          </div>
+
+          <div class="glass-soft">
+            <div class="micro-label" style="margin-bottom:8px;">Hak akses peran (rencana layanan)</div>
+            <ul class="perm-list">
+              ${prof.perms.map(([t, ok]) => `<li class="${ok ? "" : "no"}">${esc(t)}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="glass-soft">
+            <div class="micro-label" style="margin-bottom:4px;">Info masuk & sesi</div>
+            <div class="kv"><span>Status sesi</span><span>Mode demo, tanpa login</span></div>
+            <div class="kv"><span>Kata sandi</span><span>Tidak ada (jangan isi data pribadi)</span></div>
+            <div class="kv"><span>Penyimpanan</span><span>Hanya di perangkat ini</span></div>
+            <div class="kv"><span>Akses layanan nyata (rencana)</span><span>Lewat tautan Paspor Lot QR & Rapor Lot</span></div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn-glass" id="btnProfileLog">Buka Log Data</button>
+            <button type="button" class="btn-glass" id="btnProfileClear">${clearArmed ? "Ketuk lagi untuk menghapus" : "Hapus umpan balik lokal"}</button>
+          </div>
+        `;
+
+        $("profileBody").querySelectorAll("[data-pmode]").forEach(b => b.addEventListener("click", () => {
+          state.mode = b.dataset.pmode;
+          document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("active", x.dataset.mode === state.mode));
+          clearArmed = false;
+          renderPaspor();
+          renderProfileDrawer();
+        }));
+        $("btnProfileLog").addEventListener("click", () => { closeProfile(); $("logDrawer").classList.add("open"); });
+        $("btnProfileClear").addEventListener("click", () => {
+          if (!clearArmed) { clearArmed = true; renderProfileDrawer(); return; }
+          clearArmed = false;
+          saveFeedback([]);
+          renderFeedbackList();
+          renderLabelAndLog();
+          renderProfileDrawer();
+          showToast("Umpan balik lokal dihapus.");
+        });
+      }
+
+      function openProfile() {
+        clearArmed = false;
+        renderProfileDrawer();
+        $("profileDrawer").classList.add("open");
+        $("btnCloseProfile").focus();
+      }
+      function closeProfile() {
+        clearArmed = false;
+        $("profileDrawer").classList.remove("open");
+        $("profileChip").focus();
+      }
+      $("profileChip").addEventListener("click", openProfile);
+      $("btnCloseProfile").addEventListener("click", closeProfile);
+      $("profileDrawer").addEventListener("click", e => { if (e.target === $("profileDrawer")) closeProfile(); });
+      document.addEventListener("keydown", e => {
+        if (e.key !== "Escape") return;
+        if ($("profileDrawer").classList.contains("open")) { closeProfile(); return; }
+        document.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
+      });
+
+      const openLog = () => $("logDrawer").classList.add("open");
+      const closeLog = () => $("logDrawer").classList.remove("open");
+      $("btnOpenLogSide").addEventListener("click", openLog);
+      $("btnOpenLogTop").addEventListener("click", openLog);
+      $("btnCloseLog").addEventListener("click", closeLog);
+      $("logDrawer").addEventListener("click", e => { if (e.target === $("logDrawer")) closeLog(); });
+
+      document.querySelectorAll("[data-logview]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.logView = btn.dataset.logview;
+          document.querySelectorAll("[data-logview]").forEach(b => b.classList.toggle("active", b === btn));
+          $("logTableWrap").style.display = state.logView === "table" ? "block" : "none";
+          $("logJsonWrap").style.display = state.logView === "json" ? "block" : "none";
+        });
+      });
+
+      $("btnCopyJson").addEventListener("click", () => copyText($("logJsonWrap").textContent, "JSON contoh berhasil disalin."));
+      $("btnCloseEv").addEventListener("click", () => $("evModal").classList.remove("open"));
+      $("evModal").addEventListener("click", e => { if (e.target === $("evModal")) $("evModal").classList.remove("open"); });
+
+      $("btnPrintTag").addEventListener("click", () => window.print());
+      $("btnCopyTag").addEventListener("click", () => {
+        const l = getLot();
+        const ev = evaluateLot(l);
+        copyText(
+          `[DATA CONTOH / SIMULASI] ${l.id} | ${l.pemasok} (${l.kecamatan}) | ${l.periode} | ${l.proses} | Kiriman: ${l.shipment.beratKg} kg | Sampel: ${l.sampleId} (KA ${fmtComma(l.sample.kadarAir)}%, Cacat ${fmtComma(l.sample.cacatPct)}%/300g) | Pra-Kirim: KA ${fmtComma(l.shipment.kadarAir)}% (${signed(ev.dMoisture)}), Cacat ${fmtComma(l.shipment.cacatPct)}% (${signed(ev.dDefect)}) | Segel: ${l.segel} | ${ev.statusLabel}`,
+          "Ringkasan lot contoh disalin."
+        );
+      });
+
+      initNav();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
